@@ -1,0 +1,1618 @@
+<meta charset="utf-8">
+<title>Laboratorio del Axón</title>
+<style>
+/* ─────────────────────────────────────────────────────────────
+   TOKENS — la paleta son los iones. Fondo blanco, tema único:
+   la página se ve igual sea cual sea el tema del navegador.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  color-scheme:light;
+  --bg:#FFFFFF;
+  --surface:#FFFFFF;
+  --surface-2:#FFFFFF;
+  --sunk:#FFFFFF;
+  --track:#EDF0F5;
+  --line:#D5DAE3;
+  --line-soft:#E4E8EE;
+  --ink:#141821;
+  --ink-2:#4B5464;
+  --ink-3:#788294;
+
+  --na:#D9542A;   --na-soft:#FCEDE6;
+  --k:#6A4FC4;    --k-soft:#EFEBFB;
+  --cl:#1F7A64;   --cl-soft:#E4F3EE;
+  --ca:#C0335C;   --ca-soft:#FBE9EF;
+
+  --scope-bg:#FFFFFF;
+  --grid:#E6EAF1;
+  --grid-strong:#CBD2DF;
+  --myelin:#EDE2CC;
+  --myelin-edge:#C9B896;
+  --membrane:#9AA4B8;
+
+  --ok:#1F7A64;
+  --warn:#B5762A;
+  --crit:#C0335C;
+
+  --shadow:0 1px 2px rgba(20,24,33,.05), 0 6px 18px -10px rgba(20,24,33,.16);
+  --mono:"Cascadia Mono","Cascadia Code",ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:0 20px 72px}
+
+/* ── Tipografía utilitaria ─────────────────────────────────── */
+.lab{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  font-weight:600;
+}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+h1,h2,h3{text-wrap:balance;margin:0;letter-spacing:-.02em;font-weight:700}
+
+/* ── Barra superior ────────────────────────────────────────── */
+.topbar{
+  border-bottom:1px solid var(--line);
+  background:var(--surface);
+  position:sticky;top:0;z-index:20;
+}
+.topbar-in{
+  max-width:1320px;margin:0 auto;padding:14px 20px;
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:baseline;gap:12px;margin-right:auto}
+.brand h1{font-size:19px}
+.brand .sub{font-size:12.5px;color:var(--ink-3)}
+.live{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:7px 14px;border:1px solid var(--line);border-radius:8px;
+  background:var(--surface);
+}
+.live .cell{display:flex;flex-direction:column;gap:1px;min-width:66px}
+.live .cell b{font-family:var(--mono);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+.phase{
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 11px;border-radius:999px;white-space:nowrap;
+  border:1px solid transparent;transition:background .18s,color .18s,border-color .18s;
+}
+.phase[data-p="reposo"]{background:var(--surface);color:var(--ink-3);border-color:var(--line)}
+.phase[data-p="depol"]{background:var(--na-soft);color:var(--na);border-color:var(--na)}
+.phase[data-p="repol"]{background:var(--k-soft);color:var(--k);border-color:var(--k)}
+.phase[data-p="ahp"]{background:var(--k-soft);color:var(--k);border-color:var(--line-soft)}
+.phase[data-p="refr"]{background:var(--surface);color:var(--warn);border-color:var(--warn)}
+
+/* ── Consola ───────────────────────────────────────────────── */
+.console{
+  display:grid;gap:16px;margin-top:20px;
+  grid-template-columns:minmax(0,272px) minmax(0,1fr) minmax(0,246px);
+}
+@media (max-width:1140px){ .console{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .console .scope{grid-column:1/-1;order:-1} }
+@media (max-width:720px){ .console{grid-template-columns:minmax(0,1fr)} }
+
+.panel{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;
+}
+.panel-head{
+  padding:11px 14px;border-bottom:1px solid var(--line-soft);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--surface-2);
+}
+.panel-body{padding:14px;display:flex;flex-direction:column;gap:14px}
+
+/* ── Riel de iones ─────────────────────────────────────────── */
+.ion{
+  border:1px solid var(--line-soft);border-radius:9px;padding:10px 11px 11px;
+  display:flex;flex-direction:column;gap:8px;background:var(--surface-2);
+  border-left:3px solid var(--ion);
+}
+.ion-top{display:flex;align-items:baseline;gap:8px}
+.ion-sym{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--ion)}
+.ion-name{font-size:12px;color:var(--ink-3);margin-right:auto}
+.ion-e{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--ion);font-variant-numeric:tabular-nums}
+.ion-role{font-size:11.5px;color:var(--ink-3);line-height:1.4;margin:-2px 0 0}
+.slot{display:grid;grid-template-columns:38px 1fr 68px;align-items:center;gap:8px}
+.slot .lab{font-size:9.5px;letter-spacing:.1em}
+.slot output{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:18px;
+  background:transparent;cursor:pointer;margin:0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:var(--track);border:1px solid var(--line-soft)}
+input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:var(--track);border:1px solid var(--line-soft)}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:13px;height:13px;border-radius:50%;
+  background:var(--ion,var(--ink-2));border:2px solid var(--surface);margin-top:-5.5px;
+  box-shadow:0 0 0 1px var(--ion,var(--ink-2));
+}
+input[type=range]::-moz-range-thumb{
+  width:13px;height:13px;border-radius:50%;border:2px solid var(--surface);
+  background:var(--ion,var(--ink-2));box-shadow:0 0 0 1px var(--ion,var(--ink-2));
+}
+input[type=range]:focus-visible{outline:2px solid var(--ion,var(--ink));outline-offset:3px;border-radius:4px}
+
+/* ── Osciloscopio ──────────────────────────────────────────── */
+.scope{}
+.scope .panel-body{padding:0;gap:0;flex:1}
+.scope-canvas-box{
+  position:relative;background:var(--scope-bg);
+  border-bottom:1px solid var(--line-soft);
+  flex:1;min-height:290px;
+}
+.scope-canvas-box>canvas{position:absolute;inset:0;width:100%;height:100%}
+canvas{display:block;width:100%}
+.cond-box{position:relative;background:var(--scope-bg);border:1px solid var(--line-soft);border-radius:8px;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px 14px;background:var(--surface-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.04em}
+.legend i{width:14px;height:0;border-top-width:2px;border-top-style:solid;display:inline-block}
+
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));border-top:1px solid var(--line-soft)}
+.readouts div{padding:9px 12px;border-right:1px solid var(--line-soft);display:flex;flex-direction:column;gap:2px}
+.readouts div:last-child{border-right:0}
+.readouts b{font-family:var(--mono);font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ── Compuertas ────────────────────────────────────────────── */
+.gate{display:flex;flex-direction:column;gap:5px}
+.gate-top{display:flex;align-items:baseline;gap:8px}
+.gate-top .nm{font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--gc)}
+.gate-top .ds{font-size:11px;color:var(--ink-3);margin-right:auto;line-height:1.3}
+.gate-top .vl{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bar{height:7px;border-radius:99px;background:var(--track);border:1px solid var(--line-soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gc);width:0;border-radius:99px}
+.chan-states{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cs{
+  border:1px solid var(--line-soft);border-radius:8px;padding:8px 6px 7px;
+  text-align:center;background:var(--surface-2);opacity:.42;
+  transition:opacity .15s,border-color .15s,background .15s;
+}
+.cs.on{opacity:1;border-color:var(--na);background:var(--na-soft)}
+.cs svg{display:block;margin:0 auto 5px}
+.cs .lab{font-size:9px;letter-spacing:.07em;color:var(--ink-2)}
+.cs.on .lab{color:var(--na)}
+
+/* ── Escenario del axón ────────────────────────────────────── */
+.stage{margin-top:16px}
+.stage .panel-body{padding:0}
+.axon-box{background:var(--scope-bg);overflow-x:auto}
+.axon-box>canvas{min-width:700px}
+
+/* ── Controles ─────────────────────────────────────────────── */
+.controls{
+  margin-top:16px;display:grid;gap:14px;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);
+}
+@media (max-width:940px){ .controls{grid-template-columns:minmax(0,1fr)} }
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+button{
+  font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:8px;
+  padding:9px 13px;cursor:pointer;line-height:1.2;
+  transition:background .13s,border-color .13s,transform .08s,color .13s;
+}
+button:hover{background:var(--track);border-color:var(--ink-3)}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.fire{border-color:var(--na);color:var(--na);background:var(--na-soft)}
+button.fire:hover{background:var(--na);color:var(--surface);border-color:var(--na)}
+button.exc{border-color:var(--na);color:var(--na)}
+button.exc:hover{background:var(--na-soft)}
+button.inh{border-color:var(--cl);color:var(--cl)}
+button.inh:hover{background:var(--cl-soft)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[aria-pressed="true"]:hover{background:var(--ink);color:var(--bg)}
+
+.field{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.field .lab{grid-column:1}
+.field output{grid-column:2;font-family:var(--mono);font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.field input[type=range]{grid-column:1/-1}
+
+/* ── Experimentos ──────────────────────────────────────────── */
+.exp-grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(178px,1fr))}
+.exp{
+  text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:3px;
+  border-left:3px solid var(--ec,var(--line));
+}
+.exp b{font-size:12.5px;font-weight:700;color:var(--ec,var(--ink))}
+.exp span{font-size:11.5px;color:var(--ink-3);font-weight:400;line-height:1.4}
+
+/* ── Panel docente ─────────────────────────────────────────── */
+.teach{margin-top:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media (max-width:940px){ .teach{grid-template-columns:minmax(0,1fr)} }
+.teach p{margin:0 0 10px;color:var(--ink-2);font-size:13.5px;max-width:66ch}
+.teach p:last-child{margin-bottom:0}
+.teach strong{color:var(--ink);font-weight:600}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.steps li{
+  display:grid;grid-template-columns:22px 1fr;gap:11px;padding:9px 0;
+  border-bottom:1px solid var(--line-soft);font-size:13px;color:var(--ink-2);
+  opacity:.45;transition:opacity .2s;
+}
+.steps li:last-child{border-bottom:0}
+.steps li.on{opacity:1;color:var(--ink)}
+.steps li .k{
+  font-family:var(--mono);font-size:10px;font-weight:700;color:var(--sc,var(--ink-3));
+  border:1px solid var(--sc,var(--line));border-radius:5px;
+  display:grid;place-items:center;height:19px;margin-top:1px;
+}
+.steps li.on .k{background:var(--sc);color:var(--surface);border-color:var(--sc)}
+.steps li b{color:var(--ink);font-weight:600}
+
+.note{
+  font-size:12px;color:var(--ink-3);line-height:1.5;
+  border-top:1px solid var(--line-soft);padding-top:11px;margin-top:2px;
+}
+kbd{
+  font-family:var(--mono);font-size:11px;background:var(--track);
+  border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--ink-2);
+}
+footer{
+  margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--ink-3);max-width:78ch;
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+}
+</style>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <h1>Laboratorio del Axón</h1>
+      <span class="sub">Potencial de acción, iones y sinapsis</span>
+    </div>
+    <div class="live">
+      <div class="cell"><span class="lab">Vm soma</span><b id="rV" style="color:var(--na)">−73.1 mV</b></div>
+      <div class="cell"><span class="lab">Umbral</span><b id="rThr">−60.8 mV</b></div>
+      <div class="cell"><span class="lab">Vm post</span><b id="rVp" style="color:var(--k)">−70.0 mV</b></div>
+      <span class="phase" id="rPhase" data-p="reposo">Reposo</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="console">
+
+    <!-- ───────── Riel de iones ───────── -->
+    <section class="panel" aria-labelledby="h-iones">
+      <div class="panel-head">
+        <h2 id="h-iones" style="font-size:13px">Concentraciones iónicas</h2>
+        <button id="ionReset" style="padding:4px 8px;font-size:11px">Restablecer</button>
+      </div>
+      <div class="panel-body" id="ionRail"></div>
+    </section>
+
+    <!-- ───────── Osciloscopio ───────── -->
+    <section class="panel scope" aria-labelledby="h-scope">
+      <div class="panel-head">
+        <h2 id="h-scope" style="font-size:13px">Registro intracelular</h2>
+        <span class="lab" id="clock">t = 0.0 ms · ×250</span>
+      </div>
+      <div class="panel-body">
+        <div class="scope-canvas-box"><canvas id="scope" data-fill height="360"></canvas></div>
+        <div class="legend">
+          <span><i style="border-color:var(--na)"></i>Vm presináptico</span>
+          <span><i style="border-color:var(--k)"></i>Vm postsináptico</span>
+          <span><i style="border-color:var(--ink-3);border-top-style:dashed"></i>Umbral</span>
+          <span><i style="border-color:var(--na);opacity:.45"></i>E<sub>Na</sub></span>
+          <span><i style="border-color:var(--k);opacity:.45"></i>E<sub>K</sub></span>
+          <span><i style="border-color:var(--cl);opacity:.45"></i>E<sub>Cl</sub></span>
+        </div>
+        <div class="readouts">
+          <div><span class="lab">Reposo</span><b id="rRest">−73.1</b></div>
+          <div><span class="lab">Amplitud</span><b id="rAmp">—</b></div>
+          <div><span class="lab">Pico</span><b id="rPeak">—</b></div>
+          <div><span class="lab">Duración</span><b id="rDur">—</b></div>
+          <div><span class="lab">Velocidad</span><b id="rVel">50 m/s</b></div>
+          <div><span class="lab">Disparos</span><b id="rSpikes">0</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── Compuertas ───────── -->
+    <section class="panel" aria-labelledby="h-gates">
+      <div class="panel-head"><h2 id="h-gates" style="font-size:13px">Canales dependientes de voltaje</h2></div>
+      <div class="panel-body">
+
+        <div class="gate" style="--gc:var(--na)">
+          <div class="gate-top"><span class="nm">m</span><span class="ds">activación Na⁺ · rápida</span><span class="vl" id="vm">0.01</span></div>
+          <div class="bar"><i id="bm"></i></div>
+        </div>
+        <div class="gate" style="--gc:var(--na)">
+          <div class="gate-top"><span class="nm">h</span><span class="ds">inactivación Na⁺ · lenta</span><span class="vl" id="vh">0.86</span></div>
+          <div class="bar"><i id="bh"></i></div>
+        </div>
+        <div class="gate" style="--gc:var(--k)">
+          <div class="gate-top"><span class="nm">n</span><span class="ds">activación K⁺ · lenta</span><span class="vl" id="vn">0.06</span></div>
+          <div class="bar"><i id="bn"></i></div>
+        </div>
+
+        <div style="border-top:1px solid var(--line-soft);padding-top:13px;display:flex;flex-direction:column;gap:9px">
+          <span class="lab">Estado del canal de Na⁺</span>
+          <div class="chan-states">
+            <div class="cs on" id="cs0">
+              <svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true">
+                <rect x="0" y="12" width="40" height="10" fill="var(--membrane)" opacity=".28"/>
+                <path d="M11 12 V4 M11 22 V30" stroke="var(--na)" stroke-width="2.5" fill="none"/>
+                <path d="M29 12 V4 M29 22 V30" stroke="var(--na)" stroke-width="2.5" fill="none"/>
+                <path d="M13 30 H27" stroke="var(--na)" stroke-width="2.5"/>
+                <circle cx="33" cy="8" r="3" fill="var(--na)" opacity=".35"/>
+              </svg>
+              <div class="lab">Cerrado</div>
+            </div>
+            <div class="cs" id="cs1">
+              <svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true">
+                <rect x="0" y="12" width="40" height="10" fill="var(--membrane)" opacity=".28"/>
+                <path d="M11 12 V4 M11 22 V30" stroke="var(--na)" stroke-width="2.5" fill="none"/>
+                <path d="M29 12 V4 M29 22 V30" stroke="var(--na)" stroke-width="2.5" fill="none"/>
+                <circle cx="33" cy="8" r="3" fill="var(--na)" opacity=".35"/>
+                <path d="M20 2 V32" stroke="var(--na)" stroke-width="2" stroke-dasharray="3 3" opacity=".9"/>
+                <circle cx="20" cy="6" r="2.4" fill="var(--na)"/>
+                <circle cx="20" cy="28" r="2.4" fill="var(--na)"/>
+              </svg>
+              <div class="lab">Abierto</div>
+            </div>
+            <div class="cs" id="cs2">
+              <svg width="40" height="34" viewBox="0 0 40 34" aria-hidden="true">
+                <rect x="0" y="12" width="40" height="10" fill="var(--membrane)" opacity=".28"/>
+                <path d="M11 12 V4 M11 22 V30" stroke="var(--na)" stroke-width="2.5" fill="none"/>
+                <path d="M29 12 V4 M29 22 V30" stroke="var(--na)" stroke-width="2.5" fill="none"/>
+                <circle cx="20" cy="26" r="5.2" fill="var(--na)"/>
+                <path d="M20 30 q0 4 8 4" stroke="var(--na)" stroke-width="1.6" fill="none"/>
+              </svg>
+              <div class="lab">Inactivado</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--line-soft);padding-top:13px;display:flex;flex-direction:column;gap:10px">
+          <div class="gate" style="--gc:var(--ca)">
+            <div class="gate-top"><span class="nm">Ca²⁺</span><span class="ds">terminal sináptico</span><span class="vl" id="vca">0.00</span></div>
+            <div class="bar"><i id="bca"></i></div>
+          </div>
+          <div class="gate" style="--gc:var(--ca)">
+            <div class="gate-top"><span class="nm">NT</span><span class="ds">vesículas liberadas</span><span class="vl" id="vnt">0 %</span></div>
+            <div class="bar"><i id="bnt"></i></div>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--line-soft);padding-top:13px;display:flex;flex-direction:column;gap:8px">
+          <span class="lab">Conductancias en el tiempo</span>
+          <div class="cond-box"><canvas id="cond" height="104"></canvas></div>
+          <p style="margin:0;font-size:11.5px;color:var(--ink-3);line-height:1.4">
+            El Na⁺ se abre primero y se cierra solo; el K⁺ va detrás y tarda más.
+            Ese desfase es todo el potencial de acción.
+          </p>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ───────── Escenario del axón ───────── -->
+  <section class="panel stage" aria-labelledby="h-axon">
+    <div class="panel-head">
+      <h2 id="h-axon" style="font-size:13px">Conducción y transmisión sináptica</h2>
+      <span class="lab" id="axonState">En reposo</span>
+    </div>
+    <div class="panel-body">
+      <div class="axon-box"><canvas id="axon" height="250"></canvas></div>
+    </div>
+  </section>
+
+  <!-- ───────── Controles ───────── -->
+  <div class="controls">
+    <section class="panel">
+      <div class="panel-head"><h2 style="font-size:13px">Estimulación</h2></div>
+      <div class="panel-body">
+        <div class="btn-row">
+          <button class="fire" id="bStim">Estímulo <kbd style="margin-left:4px">S</kbd></button>
+          <button class="exc" id="bExc">Sinapsis excitatoria</button>
+          <button class="inh" id="bInh">Sinapsis inhibitoria</button>
+        </div>
+        <div class="btn-row">
+          <button id="bTrain" aria-pressed="false">Tren de estímulos</button>
+          <button id="bReset">Reiniciar</button>
+        </div>
+        <div class="field">
+          <span class="lab">Intensidad del estímulo</span><output id="oStim">20 µA/cm²</output>
+          <input type="range" id="sStim" min="2" max="40" step="1" value="20">
+        </div>
+        <div class="note" style="border:0;padding:0;margin:0">
+          Por debajo del umbral solo hay una respuesta pasiva que se apaga. Por encima, el potencial de acción
+          siempre alcanza la misma altura: es <strong>todo o nada</strong>.
+          Una sola sinapsis excitatoria no basta — hacen falta unas <strong>cuatro seguidas</strong> para llegar
+          al umbral. Eso es la suma temporal, y una sola inhibitoria puede cancelarla.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 style="font-size:13px">Axón</h2></div>
+      <div class="panel-body">
+        <div class="btn-row">
+          <button id="bMyelin" aria-pressed="true">Mielina activa</button>
+        </div>
+        <div class="field">
+          <span class="lab">Velocidad de la simulación</span><output id="oSpeed">×250</output>
+          <input type="range" id="sSpeed" min="0" max="4" step="1" value="2">
+        </div>
+        <div class="field">
+          <span class="lab">Fuerza de la sinapsis</span><output id="oSyn">1.0×</output>
+          <input type="range" id="sSyn" min="0.2" max="3" step="0.1" value="1">
+        </div>
+        <div class="note" style="border:0;padding:0;margin:0">
+          Sin mielina el impulso deja de saltar entre nodos y avanza punto por punto: unas
+          <strong>60 veces más lento</strong>. Es lo que ocurre en la esclerosis múltiple.
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 style="font-size:13px">Experimentos</h2></div>
+      <div class="panel-body">
+        <div class="exp-grid" id="expGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ───────── Panel docente ───────── -->
+  <div class="teach">
+    <section class="panel">
+      <div class="panel-head"><h2 style="font-size:13px">Qué está pasando</h2></div>
+      <div class="panel-body">
+        <ol class="steps" id="steps">
+          <li data-s="0" style="--sc:var(--k)"><span class="k">1</span>
+            <span><b>Reposo.</b> La membrana solo deja pasar K⁺, así que Vm se queda cerca de E<sub>K</sub>.
+            La bomba Na⁺/K⁺ mantiene los gradientes.</span></li>
+          <li data-s="1" style="--sc:var(--na)"><span class="k">2</span>
+            <span><b>Umbral.</b> El estímulo despolariza hasta el punto donde la corriente entrante de Na⁺
+            supera a la saliente de K⁺. A partir de ahí el proceso se autoalimenta.</span></li>
+          <li data-s="2" style="--sc:var(--na)"><span class="k">3</span>
+            <span><b>Despolarización.</b> Se abren los canales de Na⁺ dependientes de voltaje (compuerta <i>m</i>)
+            y Vm sube hacia E<sub>Na</sub>.</span></li>
+          <li data-s="3" style="--sc:var(--k)"><span class="k">4</span>
+            <span><b>Repolarización.</b> El Na⁺ se inactiva (compuerta <i>h</i>) mientras se abre el K⁺
+            (compuerta <i>n</i>), que sale de la célula.</span></li>
+          <li data-s="4" style="--sc:var(--k)"><span class="k">5</span>
+            <span><b>Hiperpolarización.</b> El K⁺ tarda en cerrarse y Vm cae por debajo del reposo,
+            acercándose a E<sub>K</sub>. Es el período refractario.</span></li>
+          <li data-s="5" style="--sc:var(--na)"><span class="k">6</span>
+            <span><b>Conducción saltatoria.</b> La mielina aísla el axón y el impulso salta de un
+            nodo de Ranvier al siguiente, regenerándose en cada uno.</span></li>
+          <li data-s="6" style="--sc:var(--ca)"><span class="k">7</span>
+            <span><b>Liberación.</b> En el terminal, la despolarización abre canales de Ca²⁺. El Ca²⁺ que entra
+            hace que las vesículas se fusionen y suelten el neurotransmisor.</span></li>
+          <li data-s="7" style="--sc:var(--k)"><span class="k">8</span>
+            <span><b>Respuesta postsináptica.</b> El neurotransmisor abre canales en la neurona siguiente
+            y genera un PEPS o un PIPS según qué ion entre.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2 style="font-size:13px">Lectura del momento</h2></div>
+      <div class="panel-body">
+        <div id="explain"></div>
+        <div class="note">
+          <strong>Atajos:</strong> <kbd>S</kbd> estímulo · <kbd>E</kbd> excitatoria · <kbd>I</kbd> inhibitoria ·
+          <kbd>M</kbd> mielina · <kbd>R</kbd> reiniciar
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Modelo reducido de Hodgkin y Huxley con tres compuertas (<i>m</i>, <i>h</i>, <i>n</i>). Los potenciales de
+    equilibrio se calculan con la ecuación de Nernst a 37 °C y el potencial de reposo como media de E<sub>Na</sub>,
+    E<sub>K</sub> y E<sub>Cl</sub> ponderada por las conductancias de fuga. El Ca²⁺ extracelular actúa por dos vías:
+    desplaza el umbral de los canales de Na⁺ por apantallamiento de carga superficial y controla la liberación de
+    neurotransmisor con cooperatividad de cuarto orden. Las cinéticas están simplificadas y la animación va a cámara
+    lenta: las magnitudes son realistas, los tiempos en pantalla no.
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════
+   1 · MODELO
+   ═══════════════════════════════════════════════════════════════ */
+const RTF = 26.73;                                   // RT/F en mV a 37 °C
+const nernst = (out, inn, z) => (RTF / z) * Math.log(out / inn);
+const sig = (v, half, k) => 1 / (1 + Math.exp(-(v - half) / k));
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+const P = {
+  mh:-46, mk:5.5, hh:-60, hk:6.5, nh:-52, nk:11,
+  tm:0.12, th0:0.9, th1:7, tn0:1.4, tn1:5,
+  gNa:140, gK:30, gLNa:0.031, gLK:0.207, gLCl:0.062,
+};
+
+/* Cl⁻ interno 7 mM: en la neurona madura el transportador KCC2 lo mantiene bajo,
+   así que E_Cl queda ligeramente por debajo del reposo y el GABA inhibe de verdad. */
+const DEFAULTS = { NaO:145, NaI:15, KO:4, KI:140, ClO:110, ClI:7, CaO:2, CaI:0.0001 };
+const G_EXC = 0.05, G_INH = 0.5, CAP_EXC = 0.6, CAP_INH = 1.5;
+
+const S = {
+  ions:{...DEFAULTS},
+  V:-73, m:0, h:.86, n:.06,
+  t:0, dt:0.005,
+  msPerFrame:0.083,
+  Istim:0, stimEnd:-1, stimAmp:20,
+  gExc:0, gInh:0, synScale:1,
+  myelin:true, train:false, trainNext:0,
+  wave:null, nodeFlash:new Array(9).fill(0), contGlow:0,
+  caT:0, caRise:0, caT0:0, caPeak:0, release:0, lastRelease:null, ntFlash:0,
+  Vpost:-70, VpostPeak:-999, gPost:0, postPending:null,
+  hist:[], spikes:0, phase:'reposo',
+  lastSpike:-999, peakV:-999, apPeak:null, apDur:null, apAmp:null, apStart:null, apTrace:null,
+  particles:[],
+  E:{}, rest:-73, thr:-60,
+};
+
+const AXON_MM = 30;                                  // longitud del axón
+const V_MY = 50, V_UN = 0.8;                         // m/s (= mm/ms)
+const NODES = 8;
+
+function recompute(){
+  const io = S.ions;
+  const shift = 12 * Math.log10(Math.max(0.05, io.CaO) / 2);   // apantallamiento por Ca²⁺
+  S.shift = shift;
+  S.E = {
+    ENa: nernst(io.NaO, io.NaI, 1),
+    EK:  nernst(io.KO,  io.KI,  1),
+    ECl: nernst(io.ClO, io.ClI, -1),
+    ECa: nernst(Math.max(0.05, io.CaO), io.CaI, 2),
+  };
+  S.rest = (P.gLNa*S.E.ENa + P.gLK*S.E.EK + P.gLCl*S.E.ECl) / (P.gLNa + P.gLK + P.gLCl);
+  S.thr = findThreshold();
+}
+
+function gates(V){
+  const s = S.shift;
+  return {
+    mInf: sig(V, P.mh + s, P.mk),
+    hInf: 1 - sig(V, P.hh + s, P.hk),
+    nInf: sig(V, P.nh, P.nk),
+    tm: P.tm,
+    th: P.th0 + P.th1 / (1 + Math.exp((V + 35) / 6)),
+    tn: P.tn0 + P.tn1 / (1 + Math.exp((V + 40) / 10)),
+  };
+}
+
+function Inet(V, m, h, n){
+  const E = S.E;
+  return P.gNa*m*m*m*h*(V-E.ENa) + P.gK*n*n*n*n*(V-E.EK)
+       + P.gLNa*(V-E.ENa) + P.gLK*(V-E.EK) + P.gLCl*(V-E.ECl);
+}
+
+/* Umbral real: el voltaje donde la corriente neta pasa de saliente a entrante,
+   con m instantáneo y h, n congelados en sus valores de reposo. */
+function findThreshold(){
+  const g = gates(S.rest);
+  const h0 = g.hInf, n0 = g.nInf;
+  let prev = Inet(S.rest - 20, gates(S.rest - 20).mInf, h0, n0);
+  for (let v = S.rest - 20 + 0.05; v < 25; v += 0.05){
+    const cur = Inet(v, gates(v).mInf, h0, n0);
+    if (prev > 0 && cur <= 0) return v;
+    prev = cur;
+  }
+  return null;
+}
+
+function settle(){
+  recompute();
+  let V = S.rest, g = gates(V), m = g.mInf, h = g.hInf, n = g.nInf;
+  for (let i = 0; i < 30000; i++){
+    g = gates(V);
+    m += .005*(g.mInf-m)/g.tm; h += .005*(g.hInf-h)/g.th; n += .005*(g.nInf-n)/g.tn;
+    V += .005*(-Inet(V,m,h,n));
+  }
+  S.V = V; S.m = m; S.h = h; S.n = n;
+}
+
+/* Anchura a media altura: la forma estándar de medir cuánto dura una espiga.
+   La detección empieza en −20 mV, por debajo de la media altura, así que el
+   cruce de subida siempre queda dentro del registro. */
+function halfWidth(trace, rest, peak){
+  if (!trace || trace.length < 3) return null;
+  const half = rest + (peak - rest) / 2;
+  let first = null, last = null;
+  for (const p of trace){
+    if (p.V >= half){ if (first === null) first = p.t; last = p.t; }
+  }
+  return (first === null || last === null || last <= first) ? null : last - first;
+}
+
+/* ── Un paso de integración (dt en ms de simulación) ───────── */
+function step(dt){
+  const g = gates(S.V);
+  S.m += dt*(g.mInf-S.m)/g.tm;
+  S.h += dt*(g.hInf-S.h)/g.th;
+  S.n += dt*(g.nInf-S.n)/g.tn;
+
+  const I = (S.t < S.stimEnd) ? S.Istim : 0;
+  const Isyn = S.gExc*(S.V - 0) + S.gInh*(S.V - S.E.ECl);
+  const prevV = S.V;
+  S.V += dt*(I - Inet(S.V,S.m,S.h,S.n) - Isyn);
+  S.V = clamp(S.V, -140, 90);
+
+  S.gExc *= Math.exp(-dt/3.5);
+  S.gInh *= Math.exp(-dt/6.5);
+
+  // Detección de disparo en el cono axónico
+  if (prevV < -20 && S.V >= -20 && S.t - S.lastSpike > 2){
+    S.lastSpike = S.t; S.spikes++; S.peakV = S.V;
+    S.wave = { t0:S.t, fired:new Array(NODES+1).fill(false), arrived:false };
+    S.apStart = S.t; S.apTrace = [];
+  }
+  if (S.apStart != null){
+    if (S.V > S.peakV) S.peakV = S.V;
+    S.apTrace.push({ t:S.t, V:S.V });
+    if (S.t - S.apStart > 5){
+      S.apPeak = S.peakV;
+      S.apAmp = S.peakV - S.rest;
+      S.apDur = halfWidth(S.apTrace, S.rest, S.peakV);
+      S.apStart = null; S.apTrace = null;
+    }
+  }
+
+  // Propagación por el axón
+  if (S.wave){
+    const vel = S.myelin ? V_MY : V_UN;
+    const p = (S.t - S.wave.t0) * vel / AXON_MM;
+    if (S.myelin){
+      for (let i = 0; i <= NODES; i++){
+        if (!S.wave.fired[i] && p >= i/NODES){ S.wave.fired[i] = true; S.nodeFlash[i] = 1; }
+      }
+    } else {
+      S.contGlow = clamp(p, 0, 1.05);
+    }
+    if (!S.wave.arrived && p >= 1){ S.wave.arrived = true; triggerTerminal(); }
+    if (p > 1.6){ S.wave = null; if (!S.myelin) S.contGlow = 0; }
+  }
+
+  // Terminal: transitorio de Ca²⁺
+  if (S.caT > 0.0005) S.caT *= Math.exp(-dt/6);
+  if (S.caRise > 0){
+    const r = Math.min(1, (S.t - S.caT0)/0.6);
+    S.caT = S.caRise * r;
+    if (r >= 1) S.caRise = 0;
+  }
+
+  // Postsináptico. El retardo sináptico (~0.5 ms) transcurre en tiempo de simulación:
+  // es el tiempo real que tardan la fusión de vesículas y la difusión por la hendidura.
+  if (S.postPending && S.t >= S.postPending.at){
+    S.gPost += S.postPending.g; S.postPending = null;
+  }
+  S.gPost *= Math.exp(-dt/4);
+  S.Vpost += dt * ( (-70 - S.Vpost)/7 + S.gPost*(0 - S.Vpost)/7 );
+  if (S.Vpost > S.VpostPeak) S.VpostPeak = S.Vpost;
+
+  S.t += dt;
+}
+
+function triggerTerminal(){
+  // El flujo de Ca²⁺ depende de cuánto Ca²⁺ hay fuera (aproximación tipo GHK)
+  const drive = clamp(S.ions.CaO / 2, 0, 3);
+  S.caRise = drive; S.caT0 = S.t; S.caPeak = drive;
+  // Cooperatividad de cuarto orden: 4 iones Ca²⁺ por vesícula
+  const c = drive;
+  S.release = Math.pow(c,4) / (Math.pow(c,4) + Math.pow(0.75,4));
+  S.lastRelease = S.release;                 // se mantiene en el indicador
+  S.ntFlash = 1;
+  spawnNT(S.release);
+  S.VpostPeak = -999;
+  S.postPending = { at: S.t + 0.5, g: S.release * 1.6 * S.synScale };
+}
+
+function spawnNT(rel){
+  const count = Math.round(rel * 26);
+  for (let i = 0; i < count; i++){
+    S.particles.push({ kind:'nt', p:0, sp:0.55 + Math.random()*0.5, y:(Math.random()-0.5), d:Math.random()*0.35 });
+  }
+  for (let i = 0; i < Math.round(clamp(S.ions.CaO/2,0,3)*14); i++){
+    S.particles.push({ kind:'ca', p:0, sp:0.8 + Math.random()*0.7, y:(Math.random()-0.5), d:Math.random()*0.25 });
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2 · IONES — riel de controles
+   ═══════════════════════════════════════════════════════════════ */
+const IONS = [
+  { id:'Na', sym:'Na⁺', name:'Sodio',   c:'na', e:'ENa',
+    role:'Entra y despolariza. Marca la altura del pico.',
+    out:['NaO', 20, 200, 1, 'mM'], inn:['NaI', 3, 60, 1, 'mM'] },
+  { id:'K',  sym:'K⁺',  name:'Potasio', c:'k',  e:'EK',
+    role:'Sale y repolariza. Fija el potencial de reposo.',
+    out:['KO', 1, 12, .1, 'mM'], inn:['KI', 60, 180, 1, 'mM'] },
+  { id:'Cl', sym:'Cl⁻', name:'Cloro',   c:'cl', e:'ECl',
+    role:'Estabiliza la membrana. Es el ion del GABA.',
+    out:['ClO', 40, 160, 1, 'mM'], inn:['ClI', 3, 60, 1, 'mM'] },
+  { id:'Ca', sym:'Ca²⁺',name:'Calcio',  c:'ca', e:'ECa',
+    role:'Dispara la liberación de neurotransmisor y ajusta el umbral.',
+    out:['CaO', 0.1, 5, .1, 'mM'], inn:['CaI', 0.00005, 0.001, 0.00005, 'mM'] },
+];
+
+const rail = document.getElementById('ionRail');
+IONS.forEach(ion => {
+  const el = document.createElement('div');
+  el.className = 'ion';
+  el.style.setProperty('--ion', `var(--${ion.c})`);
+  el.innerHTML = `
+    <div class="ion-top">
+      <span class="ion-sym">${ion.sym}</span>
+      <span class="ion-name">${ion.name}</span>
+      <span class="ion-e" id="e${ion.id}">—</span>
+    </div>
+    <p class="ion-role">${ion.role}</p>
+    ${[['out','Fuera'],['inn','Dentro']].map(([k,lb]) => {
+      const [key,mn,mx,st,u] = ion[k];
+      return `<div class="slot">
+        <span class="lab">${lb}</span>
+        <input type="range" id="s_${key}" min="${mn}" max="${mx}" step="${st}" value="${DEFAULTS[key]}"
+               aria-label="${ion.name} ${lb.toLowerCase()} en milimolar">
+        <output id="o_${key}"></output>
+      </div>`;
+    }).join('')}`;
+  rail.appendChild(el);
+});
+
+function fmtConc(v){ return v < 0.01 ? (v*1000).toFixed(0)+' µM' : (v < 1 ? v.toFixed(2) : v.toFixed(v<10?1:0))+' mM'; }
+
+function bindIons(){
+  IONS.forEach(ion => ['out','inn'].forEach(k => {
+    const [key] = ion[k];
+    const sl = document.getElementById('s_'+key);
+    sl.addEventListener('input', () => {
+      S.ions[key] = parseFloat(sl.value);
+      settle(); syncIons(); resetTrace();
+    });
+  }));
+}
+function syncIons(){
+  IONS.forEach(ion => {
+    document.getElementById('e'+ion.id).textContent =
+      (S.E[ion.e] >= 0 ? '+' : '−') + Math.abs(S.E[ion.e]).toFixed(0) + ' mV';
+    ['out','inn'].forEach(k => {
+      const [key] = ion[k];
+      document.getElementById('s_'+key).value = S.ions[key];
+      document.getElementById('o_'+key).textContent = fmtConc(S.ions[key]);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   3 · EXPERIMENTOS
+   ═══════════════════════════════════════════════════════════════ */
+const EXPS = [
+  { t:'Hiperpotasemia', c:'k',
+    d:'K⁺ fuera a 8 mM. El reposo sube y se pega al umbral.', set:{KO:8} },
+  { t:'Hipopotasemia', c:'k',
+    d:'K⁺ fuera a 2 mM. La célula se hiperpolariza y cuesta más dispararla.', set:{KO:2} },
+  { t:'Hiponatremia', c:'na',
+    d:'Na⁺ fuera a 90 mM. El pico ya no llega tan alto.', set:{NaO:90} },
+  { t:'Hipocalcemia', c:'ca',
+    d:'Ca²⁺ fuera a 0.6 mM. El umbral se desploma: tetania.', set:{CaO:0.6} },
+  { t:'Sin calcio', c:'ca',
+    d:'Ca²⁺ fuera a 0.15 mM. La membrana dispara sola y aun así no transmite nada.', set:{CaO:0.15} },
+  { t:'GABA invertido', c:'cl',
+    d:'Cl⁻ dentro a 40 mM. La sinapsis inhibitoria pasa a excitar.', set:{ClI:40} },
+];
+const eg = document.getElementById('expGrid');
+EXPS.forEach(x => {
+  const b = document.createElement('button');
+  b.className = 'exp'; b.style.setProperty('--ec', `var(--${x.c})`);
+  b.innerHTML = `<b>${x.t}</b><span>${x.d}</span>`;
+  b.addEventListener('click', () => {
+    S.ions = {...DEFAULTS, ...x.set};
+    settle(); syncIons(); resetTrace();
+  });
+  eg.appendChild(b);
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   4 · CONTROLES
+   ═══════════════════════════════════════════════════════════════ */
+const SPEEDS = [
+  { f:0.012, l:'×1500' }, { f:0.033, l:'×600' }, { f:0.083, l:'×250' },
+  { f:0.25,  l:'×80'   }, { f:0.6,   l:'×35'  },
+];
+const $ = id => document.getElementById(id);
+
+function fireStim(){ S.Istim = S.stimAmp; S.stimEnd = S.t + 2; }
+/* Un solo PEPS es subumbral a propósito: hacen falta ~4 seguidos para disparar.
+   Así la suma temporal es algo que el estudiante tiene que descubrir. */
+function fireExc(){ S.gExc = Math.min(CAP_EXC, S.gExc + G_EXC * S.synScale); }
+function fireInh(){ S.gInh = Math.min(CAP_INH, S.gInh + G_INH * S.synScale); }
+
+$('bStim').addEventListener('click', fireStim);
+$('bExc').addEventListener('click', fireExc);
+$('bInh').addEventListener('click', fireInh);
+$('bTrain').addEventListener('click', e => {
+  S.train = !S.train;
+  e.currentTarget.setAttribute('aria-pressed', String(S.train));
+  e.currentTarget.textContent = S.train ? 'Tren activo' : 'Tren de estímulos';
+  S.trainNext = S.t;
+});
+$('bMyelin').addEventListener('click', e => {
+  S.myelin = !S.myelin;
+  e.currentTarget.setAttribute('aria-pressed', String(S.myelin));
+  e.currentTarget.textContent = S.myelin ? 'Mielina activa' : 'Desmielinizado';
+  S.contGlow = 0;
+  $('rVel').textContent = (S.myelin ? V_MY : V_UN) + ' m/s';
+});
+$('bReset').addEventListener('click', doReset);
+$('ionReset').addEventListener('click', () => { S.ions = {...DEFAULTS}; settle(); syncIons(); resetTrace(); });
+
+$('sStim').addEventListener('input', e => {
+  S.stimAmp = +e.target.value; $('oStim').textContent = S.stimAmp + ' µA/cm²';
+});
+$('sSpeed').addEventListener('input', e => {
+  const s = SPEEDS[+e.target.value];
+  S.msPerFrame = s.f; $('oSpeed').textContent = s.l;
+});
+$('sSyn').addEventListener('input', e => {
+  S.synScale = +e.target.value; $('oSyn').textContent = S.synScale.toFixed(1) + '×';
+});
+
+function doReset(){
+  S.t = 0; S.spikes = 0; S.gExc = S.gInh = S.gPost = 0;
+  S.caT = 0; S.caRise = 0; S.release = 0; S.lastRelease = null; S.ntFlash = 0;
+  S.wave = null; S.contGlow = 0; S.particles.length = 0;
+  S.nodeFlash.fill(0); S.Vpost = -70; S.VpostPeak = -999; S.stimEnd = -1;
+  S.postPending = null; S.trainNext = 0;
+  S.apPeak = S.apAmp = S.apDur = null; S.apStart = null; S.apTrace = null; S.lastSpike = -999;
+  settle(); resetTrace();
+}
+function resetTrace(){ S.hist.length = 0; }
+
+addEventListener('keydown', e => {
+  if (e.target.matches('input,button,select,textarea')) return;
+  const k = e.key.toLowerCase();
+  if (k === 's'){ fireStim(); e.preventDefault(); }
+  else if (k === 'e') fireExc();
+  else if (k === 'i') fireInh();
+  else if (k === 'm') $('bMyelin').click();
+  else if (k === 'r') doReset();
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   5 · DIBUJO
+   ═══════════════════════════════════════════════════════════════ */
+/* roundRect es reciente; sin esto el axón no se dibujaría en navegadores antiguos. */
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r){
+    const rad = Math.min(typeof r === 'number' ? r : 0, Math.abs(w)/2, Math.abs(h)/2);
+    this.moveTo(x + rad, y);
+    this.arcTo(x + w, y,     x + w, y + h, rad);
+    this.arcTo(x + w, y + h, x,     y + h, rad);
+    this.arcTo(x,     y + h, x,     y,     rad);
+    this.arcTo(x,     y,     x + w, y,     rad);
+    this.closePath();
+    return this;
+  };
+}
+
+let PAL = {};
+function readPalette(){
+  const cs = getComputedStyle(document.documentElement);
+  const g = n => cs.getPropertyValue('--'+n).trim();
+  PAL = {
+    na:g('na'), k:g('k'), cl:g('cl'), ca:g('ca'),
+    ink:g('ink'), ink2:g('ink-2'), ink3:g('ink-3'),
+    grid:g('grid'), gridS:g('grid-strong'), scope:g('scope-bg'),
+    surface:g('surface'), line:g('line'), sunk:g('sunk'), track:g('track'),
+    myelin:g('myelin'), myelinEdge:g('myelin-edge'), membrane:g('membrane'),
+  };
+}
+readPalette();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readPalette);
+new MutationObserver(readPalette).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+
+function fitCanvas(cv){
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  // data-fill: el lienzo ocupa el alto que le deja el panel, en vez de uno fijo.
+  const fill = cv.hasAttribute('data-fill');
+  const rect = cv.getBoundingClientRect();
+  const w = Math.max(1, Math.round(rect.width  || cv.parentElement.clientWidth));
+  const h = fill ? Math.max(200, Math.round(rect.height || cv.parentElement.clientHeight))
+                 : +cv.getAttribute('height');
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+    if (!fill) cv.style.height = h + 'px';
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return { ctx, w, h };
+}
+
+const MONO = '11px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+function monoFont(px, weight){ return `${weight||400} ${px}px "Cascadia Mono",ui-monospace,Consolas,monospace`; }
+
+/* ── 5a · Osciloscopio ─────────────────────────────────────── */
+const WINDOW_MS = 42;
+const VMIN = -105, VMAX = 68;
+
+function drawScope(){
+  const cv = $('scope'); const { ctx, w, h } = fitCanvas(cv);
+  const L = 46, R = 12, T = 14, B = 26;
+  const pw = w - L - R, ph = h - T - B;
+  const y = v => T + (VMAX - v) / (VMAX - VMIN) * ph;
+  const t0 = Math.max(0, S.t - WINDOW_MS);
+  const x = t => L + (t - t0) / WINDOW_MS * pw;
+
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = PAL.scope; ctx.fillRect(0,0,w,h);
+
+  // Rejilla
+  ctx.lineWidth = 1;
+  ctx.font = monoFont(10);
+  for (let v = -100; v <= 60; v += 20){
+    const yy = Math.round(y(v)) + .5;
+    ctx.strokeStyle = v === 0 ? PAL.gridS : PAL.grid;
+    ctx.beginPath(); ctx.moveTo(L, yy); ctx.lineTo(w-R, yy); ctx.stroke();
+    ctx.fillStyle = PAL.ink3; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText((v>0?'+':'') + v, L-7, yy);
+  }
+  for (let tt = Math.ceil(t0/10)*10; tt <= t0+WINDOW_MS; tt += 10){
+    const xx = Math.round(x(tt)) + .5;
+    ctx.strokeStyle = PAL.grid;
+    ctx.beginPath(); ctx.moveTo(xx, T); ctx.lineTo(xx, h-B); ctx.stroke();
+    ctx.fillStyle = PAL.ink3; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(tt.toFixed(0), xx, h-B+6);
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = PAL.ink3;
+  ctx.fillText('mV', 8, T-6);
+  ctx.textAlign = 'right';
+  ctx.fillText('ms', w-R, h-B+6);
+
+  // Líneas de equilibrio
+  const eqs = [['ENa',PAL.na,'E Na'],['EK',PAL.k,'E K'],['ECl',PAL.cl,'E Cl']];
+  ctx.setLineDash([2,4]); ctx.lineWidth = 1.25;
+  eqs.forEach(([key,col,txt]) => {
+    const v = S.E[key]; if (v < VMIN || v > VMAX) return;
+    ctx.globalAlpha = .42; ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.moveTo(L, y(v)); ctx.lineTo(w-R, y(v)); ctx.stroke();
+    ctx.globalAlpha = .9; ctx.fillStyle = col;
+    ctx.font = monoFont(9.5, 600); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(txt, L+5, y(v)-2);
+  });
+  ctx.globalAlpha = 1; ctx.setLineDash([]);
+
+  // Umbral
+  if (S.thr != null && S.thr > VMIN && S.thr < VMAX){
+    ctx.setLineDash([6,4]); ctx.lineWidth = 1.5; ctx.strokeStyle = PAL.ink3;
+    ctx.beginPath(); ctx.moveTo(L, y(S.thr)); ctx.lineTo(w-R, y(S.thr)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = PAL.ink3; ctx.font = monoFont(9.5, 600);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText('UMBRAL', w-R-4, y(S.thr)-3);
+  }
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(L, T-2, pw, ph+4); ctx.clip();
+
+  // Marcas de estímulo: un rectángulo por pulso, no uno por muestra
+  // (si no, las transparencias se acumulan y sale un bloque opaco).
+  ctx.fillStyle = PAL.na; ctx.globalAlpha = .12;
+  let runStart = null;
+  S.hist.forEach((p,i) => {
+    if (p.stim && runStart === null) runStart = p.t;
+    if ((!p.stim || i === S.hist.length-1) && runStart !== null){
+      const x0 = x(runStart), x1 = x(p.t);
+      ctx.fillRect(x0, T, Math.max(2, x1 - x0), ph);
+      runStart = null;
+    }
+  });
+  ctx.globalAlpha = 1;
+
+  // Trazo postsináptico
+  ctx.lineWidth = 1.6; ctx.strokeStyle = PAL.k; ctx.globalAlpha = .78;
+  ctx.beginPath();
+  S.hist.forEach((p,i) => { const X = x(p.t), Y = y(p.Vp); i ? ctx.lineTo(X,Y) : ctx.moveTo(X,Y); });
+  ctx.stroke(); ctx.globalAlpha = 1;
+
+  // Área bajo el trazo presináptico, desde la línea de reposo
+  if (S.hist.length > 1){
+    const yRest = clamp(y(S.rest), T, h-B);
+    const ag = ctx.createLinearGradient(0, T, 0, yRest);
+    ag.addColorStop(0, hexA(PAL.na, .30));
+    ag.addColorStop(1, hexA(PAL.na, 0));
+    ctx.beginPath();
+    ctx.moveTo(x(S.hist[0].t), yRest);
+    S.hist.forEach(p => ctx.lineTo(x(p.t), clamp(y(p.V), T-2, h-B+2)));
+    ctx.lineTo(x(S.hist[S.hist.length-1].t), yRest);
+    ctx.closePath();
+    ctx.fillStyle = ag; ctx.fill();
+  }
+
+  // Trazo presináptico
+  ctx.lineWidth = 2.3; ctx.strokeStyle = PAL.na;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  S.hist.forEach((p,i) => { const X = x(p.t), Y = y(p.V), Yc = clamp(Y, T-2, h-B+2); i ? ctx.lineTo(X,Yc) : ctx.moveTo(X,Yc); });
+  ctx.stroke();
+
+  // Punto vivo con halo
+  if (S.hist.length){
+    const p = S.hist[S.hist.length-1];
+    const X = x(p.t), Y = clamp(y(p.V), T, h-B);
+    const gl = ctx.createRadialGradient(X, Y, 1, X, Y, 13);
+    gl.addColorStop(0, hexA(PAL.na, .55)); gl.addColorStop(1, hexA(PAL.na, 0));
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(X, Y, 13, 0, 7); ctx.fill();
+    ctx.fillStyle = PAL.na;
+    ctx.beginPath(); ctx.arc(X, Y, 3.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = PAL.scope; ctx.lineWidth = 1.4; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ── 5a-bis · Conductancias ────────────────────────────────── */
+const G_MAX = 105;   // mS/cm², cubre el pico de gNa sin recortarlo
+
+function drawCond(){
+  const cv = $('cond'); const { ctx, w, h } = fitCanvas(cv);
+  const T = 8, B = 12, L = 4, R = 4;
+  const ph = h - T - B, pw = w - L - R;
+  const t0 = Math.max(0, S.t - WINDOW_MS);
+  const x = t => L + (t - t0) / WINDOW_MS * pw;
+  const y = g => T + ph - clamp(g / G_MAX, 0, 1) * ph;
+
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = PAL.scope; ctx.fillRect(0,0,w,h);
+
+  ctx.strokeStyle = PAL.grid; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(L, T+ph+.5); ctx.lineTo(w-R, T+ph+.5); ctx.stroke();
+
+  if (S.hist.length > 1){
+    // Área rellena bajo cada curva: la superposición hace visible el desfase.
+    [['gNa', PAL.na], ['gK', PAL.k]].forEach(([key, col]) => {
+      ctx.beginPath();
+      ctx.moveTo(x(S.hist[0].t), T + ph);
+      S.hist.forEach(p => ctx.lineTo(x(p.t), y(p[key])));
+      ctx.lineTo(x(S.hist[S.hist.length-1].t), T + ph);
+      ctx.closePath();
+      ctx.fillStyle = col; ctx.globalAlpha = .17; ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      S.hist.forEach((p,i) => { const X = x(p.t), Y = y(p[key]); i ? ctx.lineTo(X,Y) : ctx.moveTo(X,Y); });
+      ctx.strokeStyle = col; ctx.lineWidth = 1.7; ctx.lineJoin = 'round'; ctx.stroke();
+    });
+  }
+
+  ctx.font = monoFont(9, 700); ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';  ctx.fillStyle = PAL.na; ctx.fillText('gNa', L+3, T);
+  ctx.textAlign = 'right'; ctx.fillStyle = PAL.k;  ctx.fillText('gK',  w-R-3, T);
+  ctx.font = monoFont(8.5); ctx.fillStyle = PAL.ink3;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+  ctx.fillText('mS/cm²', L+3, h-2);
+}
+
+/* ── 5b · Axón ─────────────────────────────────────────────── */
+
+/* Convierte un token hex en rgba, para usarlo en gradientes. */
+function hexA(hex, a){
+  const s = String(hex).trim();
+  if (s[0] !== '#') return s;
+  let r, g, b;
+  if (s.length === 4){ r = parseInt(s[1]+s[1],16); g = parseInt(s[2]+s[2],16); b = parseInt(s[3]+s[3],16); }
+  else { r = parseInt(s.slice(1,3),16); g = parseInt(s.slice(3,5),16); b = parseInt(s.slice(5,7),16); }
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/* Punta de flecha para los flujos iónicos. */
+function arrow(ctx, x, y, dx, dy, len, col, alpha, size){
+  const n = Math.hypot(dx,dy) || 1; dx/=n; dy/=n;
+  ctx.save();
+  ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.fillStyle = col;
+  ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx*len, y + dy*len); ctx.stroke();
+  const hx = x + dx*len, hy = y + dy*len, s = size || 4;
+  const px = -dy, py = dx;
+  ctx.beginPath();
+  ctx.moveTo(hx + dx*s, hy + dy*s);
+  ctx.lineTo(hx + px*s*0.62, hy + py*s*0.62);
+  ctx.lineTo(hx - px*s*0.62, hy - py*s*0.62);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawAxon(){
+  const cv = $('axon'); const { ctx, w, h } = fitCanvas(cv);
+  ctx.clearRect(0,0,w,h);
+
+  const cy = h*0.46;
+  const narrow = w < 780;
+  /* Geometría de derecha a izquierda desde la neurona postsináptica,
+     para que ningún elemento se salga del lienzo. */
+  const somaR  = clamp(w*0.040, 26, 44);
+  const tR     = clamp(w*0.038, 30, 50);
+  const tube   = clamp(h*0.055, 13, 21);
+  const padL   = somaR + (narrow ? 50 : 82);
+  const padR   = 14;
+  const postW  = clamp(w*0.105, 78, 132);
+  const cleftW = narrow ? 24 : 36;
+
+  const somaX   = padL + somaR;
+  const axStart = somaX + somaR*0.92;
+  const postX   = w - padR - postW;
+  const cleftX  = postX - cleftW;
+  const termX   = cleftX - tR*0.86;
+  const axEnd   = termX - tR*0.55;
+  const axLen   = Math.max(40, axEnd - axStart);
+
+  const label = (txt, X, Y, col, align, size) => {
+    ctx.font = monoFont(size || 10.5, 600); ctx.fillStyle = col || PAL.ink3;
+    ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, X, Y);
+  };
+  const roundRect = (X,Y,W,H,r) => { ctx.beginPath(); ctx.roundRect(X,Y,W,H,r); };
+
+  /* ── Dendritas con sus botones de entrada ─────────────────── */
+  const dY = [cy - somaR*1.25, cy + somaR*1.25];
+  const inputs = [['exc', PAL.na, S.gExc, 'excitatoria', G_EXC*3],
+                  ['inh', PAL.cl, S.gInh, 'inhibitoria', G_INH]];
+  inputs.forEach(([kind,col,g,nm,ref],i) => {
+    const y0 = dY[i], x0 = padL - somaR - 30;
+    const sx = somaX - somaR*0.70, sy = cy + (i ? somaR*0.66 : -somaR*0.66);
+    // Tronco grueso + luz interior: da volumen sin trazar un polígono cónico.
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = PAL.membrane; ctx.globalAlpha = .85; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(x0+34, y0, x0+13, y0); ctx.stroke();
+    ctx.strokeStyle = PAL.surface; ctx.globalAlpha = .5; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(x0+34, y0, x0+13, y0); ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const act = clamp(g / ref, 0, 1);
+    if (act > .02){
+      const gl = ctx.createRadialGradient(x0+9, y0, 2, x0+9, y0, 11 + act*17);
+      gl.addColorStop(0, hexA(col, .55*act)); gl.addColorStop(1, hexA(col, 0));
+      ctx.fillStyle = gl;
+      ctx.beginPath(); ctx.arc(x0+9, y0, 11 + act*17, 0, 7); ctx.fill();
+    }
+    const bg = ctx.createRadialGradient(x0+6, y0-3, 1, x0+9, y0, 11);
+    bg.addColorStop(0, hexA(col, .35 + act*.65));
+    bg.addColorStop(1, hexA(col, .18 + act*.72));
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.arc(x0+9, y0, 10, 0, 7); ctx.fill();
+    ctx.strokeStyle = col; ctx.globalAlpha = .55 + act*.45; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.globalAlpha = 1;
+    label(nm, x0+9, y0 + (i ? 23 : -23), col, 'center', 10);
+  });
+
+  /* ── Cono axónico ─────────────────────────────────────────── */
+  ctx.beginPath();
+  ctx.moveTo(somaX, cy - somaR*0.80);
+  ctx.quadraticCurveTo(axStart - 6, cy - tube*1.05, axStart + 10, cy - tube/2);
+  ctx.lineTo(axStart + 10, cy + tube/2);
+  ctx.quadraticCurveTo(axStart - 6, cy + tube*1.05, somaX, cy + somaR*0.80);
+  ctx.closePath();
+  const hg = ctx.createLinearGradient(0, cy - tube, 0, cy + tube);
+  hg.addColorStop(0, hexA(PAL.membrane, .50));
+  hg.addColorStop(.45, hexA(PAL.membrane, .30));
+  hg.addColorStop(1, hexA(PAL.membrane, .55));
+  ctx.fillStyle = hg; ctx.fill();
+
+  /* ── Tubo del axón (cilindro con luz arriba) ──────────────── */
+  const tg = ctx.createLinearGradient(0, cy - tube/2, 0, cy + tube/2);
+  tg.addColorStop(0,   hexA(PAL.membrane, .55));
+  tg.addColorStop(.34, hexA(PAL.track, .95));
+  tg.addColorStop(1,   hexA(PAL.membrane, .60));
+  roundRect(axStart, cy - tube/2, axLen, tube, tube/2);
+  ctx.fillStyle = tg; ctx.fill();
+  ctx.strokeStyle = hexA(PAL.membrane, .85); ctx.lineWidth = 1.2; ctx.stroke();
+
+  const nodeX = i => axStart + axLen * (i / NODES);
+
+  if (S.myelin){
+    /* ── Vainas de mielina ──────────────────────────────────── */
+    for (let i = 0; i < NODES; i++){
+      const a = nodeX(i) + 8, b = nodeX(i+1) - 8;
+      if (b - a < 4) continue;
+      const sh = tube * 2.05;
+      const mg = ctx.createLinearGradient(0, cy - sh/2, 0, cy + sh/2);
+      mg.addColorStop(0,   hexA(PAL.myelinEdge, .95));
+      mg.addColorStop(.22, PAL.myelin);
+      mg.addColorStop(.62, hexA(PAL.myelin, .96));
+      mg.addColorStop(1,   hexA(PAL.myelinEdge, 1));
+      roundRect(a, cy - sh/2, b - a, sh, sh*0.40);
+      ctx.fillStyle = mg; ctx.fill();
+      ctx.strokeStyle = hexA(PAL.myelinEdge, .9); ctx.lineWidth = 1.1; ctx.stroke();
+      // Láminas concéntricas de la vaina
+      ctx.save();
+      roundRect(a, cy - sh/2, b - a, sh, sh*0.40); ctx.clip();
+      ctx.strokeStyle = hexA(PAL.myelinEdge, .5); ctx.lineWidth = 1;
+      for (let s = a + 6; s < b - 2; s += 6){
+        ctx.beginPath(); ctx.moveTo(s, cy - sh/2); ctx.lineTo(s, cy + sh/2); ctx.stroke();
+      }
+      // Brillo superior
+      const sg = ctx.createLinearGradient(0, cy - sh/2, 0, cy);
+      sg.addColorStop(0, hexA('#ffffff', .16)); sg.addColorStop(1, hexA('#ffffff', 0));
+      ctx.fillStyle = sg; ctx.fillRect(a, cy - sh/2, b - a, sh/2);
+      ctx.restore();
+    }
+
+    /* ── Nodos de Ranvier ───────────────────────────────────── */
+    for (let i = 0; i <= NODES; i++){
+      const X = nodeX(i), f = S.nodeFlash[i];
+      if (f > .02){
+        const gl = ctx.createRadialGradient(X, cy, 2, X, cy, tube*1.5 + 26*(1-f) + 10);
+        gl.addColorStop(0, hexA(PAL.na, .55*f)); gl.addColorStop(1, hexA(PAL.na, 0));
+        ctx.fillStyle = gl;
+        ctx.beginPath(); ctx.arc(X, cy, tube*1.5 + 26*(1-f) + 10, 0, 7); ctx.fill();
+      }
+      ctx.fillStyle = f > .02 ? PAL.na : hexA(PAL.membrane, .95);
+      roundRect(X - 4, cy - tube/2 - 1.5, 8, tube + 3, 3.5); ctx.fill();
+      if (f > .02){
+        // Entrada de Na⁺ por el nodo abierto
+        arrow(ctx, X, cy - tube*1.9, 0, 1, tube*0.95, PAL.na, f*.95, 4.5);
+        arrow(ctx, X, cy + tube*1.9, 0, -1, tube*0.95, PAL.na, f*.95, 4.5);
+        ctx.globalAlpha = f;
+        label('Na⁺', X, cy - tube*2.9, PAL.na, 'center', 10.5);
+        ctx.globalAlpha = 1;
+      }
+    }
+    label('nodos de Ranvier · el impulso salta de uno a otro',
+          (axStart+axEnd)/2, cy + tube*2.5 + 14, PAL.ink3, 'center', 10.5);
+  } else {
+    /* ── Conducción continua ────────────────────────────────── */
+    const p = S.contGlow;
+    if (p > 0){
+      const lead = axStart + axLen * clamp(p,0,1);
+      const back = Math.max(axStart, lead - 100);
+      ctx.save();
+      roundRect(axStart, cy - tube/2, axLen, tube, tube/2); ctx.clip();
+      const grad = ctx.createLinearGradient(back, 0, lead, 0);
+      grad.addColorStop(0, hexA(PAL.na, 0)); grad.addColorStop(1, hexA(PAL.na, .95));
+      ctx.fillStyle = grad; ctx.fillRect(back, cy - tube/2, lead - back, tube);
+      ctx.restore();
+      const gl = ctx.createRadialGradient(lead, cy, 2, lead, cy, tube*2.2);
+      gl.addColorStop(0, hexA(PAL.na, .5)); gl.addColorStop(1, hexA(PAL.na, 0));
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(lead, cy, tube*2.2, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = hexA(PAL.membrane, .55); ctx.lineWidth = 1;
+    ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(axStart, cy - tube*1.5); ctx.lineTo(axEnd, cy - tube*1.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(axStart, cy + tube*1.5); ctx.lineTo(axEnd, cy + tube*1.5); ctx.stroke();
+    ctx.setLineDash([]);
+    label('sin mielina · avanza punto por punto, mucho más lento',
+          (axStart+axEnd)/2, cy + tube*2.5 + 14, PAL.ink3, 'center', 10.5);
+  }
+
+  /* ── Soma ─────────────────────────────────────────────────── */
+  const somaAct = clamp((S.V - S.rest) / 95, 0, 1);
+  if (somaAct > .05){
+    const gl = ctx.createRadialGradient(somaX, cy, somaR*0.7, somaX, cy, somaR + 26*somaAct);
+    gl.addColorStop(0, hexA(PAL.na, .38*somaAct)); gl.addColorStop(1, hexA(PAL.na, 0));
+    ctx.fillStyle = gl;
+    ctx.beginPath(); ctx.arc(somaX, cy, somaR + 26*somaAct, 0, 7); ctx.fill();
+  }
+  const sg2 = ctx.createRadialGradient(somaX - somaR*0.35, cy - somaR*0.4, somaR*0.15, somaX, cy, somaR);
+  sg2.addColorStop(0, PAL.surface);
+  sg2.addColorStop(1, hexA(PAL.membrane, .38));
+  ctx.beginPath(); ctx.arc(somaX, cy, somaR, 0, 7);
+  ctx.fillStyle = sg2; ctx.fill();
+  ctx.strokeStyle = somaAct > .06 ? PAL.na : hexA(PAL.membrane, .95);
+  ctx.lineWidth = 2 + somaAct*2.8; ctx.stroke();
+  // Núcleo
+  const ng = ctx.createRadialGradient(somaX - somaR*0.15, cy - somaR*0.18, 1, somaX, cy, somaR*0.42);
+  ng.addColorStop(0, hexA(PAL.membrane, .30)); ng.addColorStop(1, hexA(PAL.membrane, .55));
+  ctx.beginPath(); ctx.arc(somaX, cy, somaR*0.40, 0, 7);
+  ctx.fillStyle = ng; ctx.fill();
+  ctx.beginPath(); ctx.arc(somaX + somaR*0.10, cy + somaR*0.06, somaR*0.13, 0, 7);
+  ctx.fillStyle = hexA(PAL.membrane, .75); ctx.fill();
+  label('soma', somaX, cy + somaR + 16, PAL.ink3, 'center', 10.5);
+
+  /* Flujos iónicos en el soma: Na⁺ entra, K⁺ sale. */
+  const gNaNow = S.m*S.m*S.m*S.h, gKNow = S.n*S.n*S.n*S.n;
+  if (gNaNow > 0.06){
+    const a = clamp(gNaNow*2.4, 0, 1);
+    arrow(ctx, somaX - somaR*1.62, cy - somaR*0.34, 1, .18, somaR*0.62, PAL.na, a, 4.5);
+    ctx.globalAlpha = a; label('Na⁺', somaX - somaR*1.95, cy - somaR*0.62, PAL.na, 'center', 10);
+    ctx.globalAlpha = 1;
+  }
+  if (gKNow > 0.06){
+    const a = clamp(gKNow*2.4, 0, 1);
+    arrow(ctx, somaX - somaR*1.05, cy + somaR*0.62, -1, .30, somaR*0.62, PAL.k, a, 4.5);
+    ctx.globalAlpha = a; label('K⁺', somaX - somaR*1.95, cy + somaR*1.02, PAL.k, 'center', 10);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.setLineDash([2,3]); ctx.strokeStyle = hexA(PAL.ink3, .8); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(axStart + 10, cy - tube*2.6); ctx.lineTo(axStart + 10, cy - tube*3.5); ctx.stroke();
+  ctx.setLineDash([]);
+  label('cono axónico · aquí nace el disparo', axStart + 16, cy - tube*4.0, PAL.ink3, 'left', 10.5);
+
+  /* ── Terminal sináptico ───────────────────────────────────── */
+  const termAct = clamp(S.caT / 1.2, 0, 1);
+  if (termAct > .05){
+    const gl = ctx.createRadialGradient(termX, cy, tR*0.4, termX, cy, tR*1.5);
+    gl.addColorStop(0, hexA(PAL.ca, .34*termAct)); gl.addColorStop(1, hexA(PAL.ca, 0));
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(termX, cy, tR*1.5, 0, 7); ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.moveTo(axEnd, cy - tube/2);
+  ctx.quadraticCurveTo(termX - tR*0.62, cy - tR*0.98, termX, cy - tR*0.74);
+  ctx.arc(termX, cy, tR*0.86, -Math.PI*0.55, Math.PI*0.55);
+  ctx.quadraticCurveTo(termX - tR*0.62, cy + tR*0.98, axEnd, cy + tube/2);
+  ctx.closePath();
+  const tgr = ctx.createRadialGradient(termX - tR*0.3, cy - tR*0.3, tR*0.1, termX, cy, tR);
+  tgr.addColorStop(0, PAL.surface); tgr.addColorStop(1, hexA(PAL.membrane, .34));
+  ctx.fillStyle = tgr; ctx.fill();
+  ctx.strokeStyle = termAct > .05 ? PAL.ca : hexA(PAL.membrane, .95);
+  ctx.lineWidth = 1.6 + termAct*2.2; ctx.stroke();
+  label(narrow ? 'terminal' : 'terminal sináptico', termX, cy - tR - 30, PAL.ink3, 'center', 10.5);
+
+  /* Canales de Ca²⁺ en la membrana activa */
+  for (let i = -2; i <= 2; i++){
+    const yy = cy + i*14;
+    ctx.fillStyle = PAL.ca; ctx.globalAlpha = 0.25 + termAct*0.75;
+    roundRect(cleftX - 5, yy - 5, 6, 10, 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  if (termAct > .05){
+    arrow(ctx, cleftX + 4, cy - tR*0.62, -1, .12, 20, PAL.ca, termAct, 4.5);
+    ctx.globalAlpha = termAct;
+    label('Ca²⁺', cleftX - 26, cy - tR*0.62 - 12, PAL.ca, 'center', 10.5);
+    ctx.globalAlpha = 1;
+  }
+
+  /* Vesículas con relieve */
+  const nves = 7;
+  for (let i = 0; i < nves; i++){
+    const ang = (i/nves)*Math.PI*2 + 0.4;
+    const rr = tR*0.44;
+    const fuse = clamp((S.release - i/nves)*2.2, 0, 1) * clamp(S.ntFlash, 0, 1);
+    const vx = termX - tR*0.10 + Math.cos(ang)*rr + fuse*(cleftX - termX - rr*0.35);
+    const vy = cy + Math.sin(ang)*rr*0.80 * (1 - fuse*0.72);
+    const vr = 7 - fuse*2.6;
+    const vg = ctx.createRadialGradient(vx - vr*0.35, vy - vr*0.4, vr*0.15, vx, vy, vr);
+    vg.addColorStop(0, hexA(PAL.ca, .55 + fuse*.45));
+    vg.addColorStop(1, hexA(PAL.ca, .16 + fuse*.5));
+    ctx.beginPath(); ctx.arc(vx, vy, vr, 0, 7);
+    ctx.fillStyle = vg; ctx.fill();
+    ctx.strokeStyle = PAL.ca; ctx.globalAlpha = .45 + fuse*.55; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── Hendidura ────────────────────────────────────────────── */
+  const cg = ctx.createLinearGradient(cleftX, 0, cleftX + cleftW, 0);
+  cg.addColorStop(0, hexA(PAL.membrane, .16));
+  cg.addColorStop(.5, hexA(PAL.membrane, .07));
+  cg.addColorStop(1, hexA(PAL.membrane, .16));
+  ctx.fillStyle = cg; ctx.fillRect(cleftX, cy - tR, cleftW, tR*2);
+  label('hendidura', cleftX + cleftW/2, cy + tR + 16, PAL.ink3, 'center', 10);
+
+  /* ── Neurona postsináptica ────────────────────────────────── */
+  const postAct = clamp((S.Vpost + 70) / 22, 0, 1);
+  const postCx = postX + postW/2;
+  if (postAct > .06){
+    const gl = ctx.createRadialGradient(postCx, cy, tR*0.3, postCx, cy, tR*1.7);
+    gl.addColorStop(0, hexA(PAL.k, .30*postAct)); gl.addColorStop(1, hexA(PAL.k, 0));
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(postCx, cy, tR*1.7, 0, 7); ctx.fill();
+  }
+  roundRect(postX, cy - tR*1.05, postW, tR*2.1, 11);
+  const pg = ctx.createLinearGradient(postX, cy - tR, postX, cy + tR);
+  pg.addColorStop(0, PAL.surface); pg.addColorStop(1, hexA(PAL.membrane, .30));
+  ctx.fillStyle = pg; ctx.fill();
+  ctx.strokeStyle = postAct > .06 ? PAL.k : hexA(PAL.membrane, .95);
+  ctx.lineWidth = 1.6 + postAct*2.2; ctx.stroke();
+  // Receptores en copa mirando a la hendidura
+  for (let i = -2; i <= 2; i++){
+    const yy = cy + i*14;
+    ctx.strokeStyle = PAL.k; ctx.globalAlpha = 0.28 + postAct*0.72; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(postX + 1, yy, 5.5, -Math.PI*0.62, Math.PI*0.62, true); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.font = monoFont(10.5, 600); ctx.fillStyle = PAL.ink3;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  ctx.fillText(narrow ? 'postsináptica' : 'neurona postsináptica', w - padR, cy - tR*1.05 - 14);
+  ctx.font = monoFont(15, 700); ctx.fillStyle = postAct > .06 ? PAL.k : PAL.ink3;
+  ctx.textAlign = 'center';
+  ctx.fillText((S.Vpost>=0?'+':'−') + Math.abs(S.Vpost).toFixed(1), postCx, cy - 5);
+  ctx.font = monoFont(9.5); ctx.fillStyle = PAL.ink3;
+  ctx.fillText('mV', postCx, cy + 11);
+  if (postAct > .12){
+    ctx.globalAlpha = postAct;
+    label('PEPS', postCx, cy + tR*1.05 + 14, PAL.k, 'center', 10.5);
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── Partículas ───────────────────────────────────────────── */
+  S.particles.forEach(pt => {
+    if (pt.kind === 'nt'){
+      const X = cleftX + cleftW * pt.p;
+      const Y = cy + pt.y * tR * 1.05;
+      const a = clamp(1 - pt.p*0.3, 0, 1);
+      const g2 = ctx.createRadialGradient(X, Y, 0, X, Y, 4.5);
+      g2.addColorStop(0, hexA(PAL.ca, a)); g2.addColorStop(1, hexA(PAL.ca, 0));
+      ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(X, Y, 4.5, 0, 7); ctx.fill();
+      ctx.fillStyle = hexA(PAL.ca, a); ctx.beginPath(); ctx.arc(X, Y, 2.3, 0, 7); ctx.fill();
+    } else {
+      const X = cleftX - 5 - 30 * pt.p;
+      const Y = cy + pt.y * tR * 0.88;
+      const a = clamp(1 - pt.p, 0, 1) * .95;
+      ctx.fillStyle = hexA(PAL.ca, a);
+      ctx.beginPath(); ctx.arc(X, Y, 2.4, 0, 7); ctx.fill();
+    }
+  });
+  ctx.globalAlpha = 1;
+
+  /* ── Escala ───────────────────────────────────────────────── */
+  ctx.strokeStyle = hexA(PAL.ink3, .55); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(axStart, h-14); ctx.lineTo(axEnd, h-14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(axStart, h-18); ctx.lineTo(axStart, h-10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(axEnd, h-18); ctx.lineTo(axEnd, h-10); ctx.stroke();
+  ctx.fillStyle = PAL.scope;
+  ctx.fillRect((axStart+axEnd)/2 - 26, h-21, 52, 14);
+  label(AXON_MM + ' mm', (axStart+axEnd)/2, h-14, PAL.ink3, 'center', 10);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   6 · TEXTO EN VIVO
+   ═══════════════════════════════════════════════════════════════ */
+const PHASES = {
+  reposo:'Reposo', depol:'Despolarización', repol:'Repolarización',
+  ahp:'Hiperpolarización', refr:'Refractario',
+};
+function currentPhase(){
+  const dvdt = S.hist.length > 2 ? (S.V - S.hist[S.hist.length-3].V) : 0;
+  if (S.V > -20 && dvdt > 0) return 'depol';
+  if (S.V > -40 && dvdt <= 0) return 'repol';
+  if (S.V > S.thr && dvdt > 0 && S.V > S.rest + 3) return 'depol';
+  if (S.V < S.rest - 3) return S.h < 0.5 ? 'refr' : 'ahp';
+  return 'reposo';
+}
+
+function explainText(){
+  const E = S.E, io = S.ions;
+  const near = S.thr != null ? (S.thr - S.rest) : null;
+  const bits = [];
+
+  bits.push(`<p>El reposo está en <strong>${fmtV(S.rest)}</strong> y el umbral en
+    <strong>${S.thr==null?'—':fmtV(S.thr)}</strong>${near==null?'':`, a <strong>${near.toFixed(1)} mV</strong> de distancia`}.</p>`);
+
+  if (near != null && near < 6)
+    bits.push(`<p style="color:var(--crit)">La distancia al umbral es mínima: la neurona está <strong>hiperexcitable</strong>
+      y puede dispararse sola. Es lo que ocurre en la tetania por hipocalcemia.</p>`);
+  else if (near != null && near > 17)
+    bits.push(`<p style="color:var(--warn)">El umbral queda muy lejos: la neurona está <strong>deprimida</strong>
+      y hace falta un estímulo mucho mayor.</p>`);
+
+  if (io.KO > 6)
+    bits.push(`<p>Con K⁺ externo alto, E<sub>K</sub> sube a <strong>${fmtV(E.EK)}</strong> y arrastra el reposo hacia arriba.
+      Al principio excita, pero si sigue subiendo el Na⁺ se queda inactivado y la célula deja de responder.</p>`);
+  if (io.KO < 3)
+    bits.push(`<p>Con K⁺ externo bajo, E<sub>K</sub> baja a <strong>${fmtV(E.EK)}</strong> y la membrana se hiperpolariza:
+      cuesta más llegar al umbral.</p>`);
+  if (io.NaO < 120)
+    bits.push(`<p>E<sub>Na</sub> ha caído a <strong>${fmtV(E.ENa)}</strong>. El pico del potencial de acción no puede
+      pasar de ahí, así que la espiga se queda más baja.</p>`);
+  if (E.ECl > -50)
+    bits.push(`<p>Con Cl⁻ interno alto, E<sub>Cl</sub> sube a <strong>${fmtV(E.ECl)}</strong>, por encima del reposo.
+      La sinapsis de GABA deja de inhibir y pasa a <strong>despolarizar</strong>: es lo que pasa en las neuronas
+      inmaduras y en algunas epilepsias.</p>`);
+  if (io.CaO < 1)
+    bits.push(`<p>Con poco Ca²⁺ fuera casi no entra calcio al terminal. Como hacen falta cuatro iones por vesícula,
+      la liberación cae en picado: el impulso llega pero <strong>no se transmite</strong>.</p>`);
+  if (!S.myelin)
+    bits.push(`<p>Sin mielina la conducción baja de <strong>${V_MY} m/s</strong> a <strong>${V_UN} m/s</strong>.
+      El impulso tarda <strong>${(AXON_MM/V_UN).toFixed(0)} ms</strong> en recorrer los ${AXON_MM} mm
+      en lugar de ${(AXON_MM/V_MY).toFixed(1)} ms.</p>`);
+
+  if (bits.length <= 1)
+    bits.push(`<p>Todo está en valores fisiológicos normales. Mueve un ion o prueba un experimento
+      para ver qué se rompe.</p>`);
+  return bits.join('');
+}
+const fmtV = v => (v>=0?'+':'−') + Math.abs(v).toFixed(1) + ' mV';
+
+let lastExplain = '';
+function updateUI(){
+  $('rV').textContent = fmtV(S.V).replace(' mV',' mV');
+  $('rThr').textContent = S.thr == null ? 'bajo reposo' : fmtV(S.thr);
+  $('rVp').textContent = fmtV(S.Vpost);
+  $('rRest').textContent = fmtV(S.rest).replace(' mV','');
+  $('rSpikes').textContent = S.spikes;
+  $('rPeak').textContent = S.apPeak == null ? '—' : fmtV(S.apPeak).replace(' mV','');
+  $('rAmp').textContent = S.apAmp == null ? '—' : S.apAmp.toFixed(0) + ' mV';
+  $('rDur').textContent = S.apDur == null ? '—' : S.apDur.toFixed(2) + ' ms';
+  $('clock').textContent = `t = ${S.t.toFixed(1)} ms · ${SPEEDS[+$('sSpeed').value].l}`;
+
+  const ph = currentPhase();
+  const el = $('rPhase');
+  if (el.dataset.p !== ph){ el.dataset.p = ph; el.textContent = PHASES[ph]; }
+
+  $('vm').textContent = S.m.toFixed(2); $('bm').style.width = (S.m*100)+'%';
+  $('vh').textContent = S.h.toFixed(2); $('bh').style.width = (S.h*100)+'%';
+  $('vn').textContent = S.n.toFixed(2); $('bn').style.width = (S.n*100)+'%';
+  $('vca').textContent = S.caT.toFixed(2); $('bca').style.width = clamp(S.caT/3*100,0,100)+'%';
+  // La barra muestra la liberación en curso; el número retiene la última, para que
+  // siga siendo legible después de que el transitorio se apague.
+  $('vnt').textContent = S.lastRelease == null ? '0 %' : Math.round(S.lastRelease*100) + ' %';
+  $('bnt').style.width = clamp(S.release*100,0,100)+'%';
+
+  // Estado del canal de Na⁺
+  const st = S.m > 0.4 && S.h > 0.25 ? 1 : (S.h < 0.45 && S.V > -55 ? 2 : 0);
+  for (let i = 0; i < 3; i++) $('cs'+i).classList.toggle('on', i === st);
+
+  // Pasos activos
+  const active = new Set();
+  if (ph === 'reposo') active.add(0);
+  if (S.V > S.rest + 2 && S.thr != null && S.V < S.thr + 6) active.add(1);
+  if (ph === 'depol') { active.add(2); }
+  if (ph === 'repol') active.add(3);
+  if (ph === 'ahp' || ph === 'refr') active.add(4);
+  if (S.wave) active.add(5);
+  if (S.caT > 0.05) active.add(6);
+  if (S.gPost > 0.03) active.add(7);
+  document.querySelectorAll('#steps li').forEach(li => li.classList.toggle('on', active.has(+li.dataset.s)));
+
+  $('axonState').textContent =
+    S.wave ? (S.myelin ? 'Saltando entre nodos de Ranvier' : 'Conducción continua, lenta')
+    : S.caT > 0.05 ? 'Entrando Ca²⁺ · liberando neurotransmisor'
+    : S.gPost > 0.03 ? 'Respuesta postsináptica en curso'
+    : 'En reposo';
+
+  const tx = explainText();
+  if (tx !== lastExplain){ $('explain').innerHTML = tx; lastExplain = tx; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   7 · BUCLE
+   ═══════════════════════════════════════════════════════════════ */
+let lastWall = performance.now();
+function loop(now){
+  const wall = Math.min(64, now - lastWall); lastWall = now;
+
+  const target = S.msPerFrame * (wall / 16.67);
+  const steps = Math.min(4000, Math.max(1, Math.round(target / S.dt)));
+  const stimWasOn = S.t < S.stimEnd;
+  for (let i = 0; i < steps; i++){
+    if (S.train && S.t >= S.trainNext){ S.Istim = S.stimAmp; S.stimEnd = S.t + 2; S.trainNext = S.t + 12; }
+    step(S.dt);
+  }
+
+  S.hist.push({ t:S.t, V:S.V, Vp:S.Vpost, stim:stimWasOn,
+                gNa: P.gNa*S.m*S.m*S.m*S.h, gK: P.gK*S.n*S.n*S.n*S.n });
+  while (S.hist.length && S.hist[0].t < S.t - WINDOW_MS - 1) S.hist.shift();
+
+  // Decaimientos en tiempo real (para que se vean aunque la simulación vaya rápida)
+  const k = wall / 1000;
+  for (let i = 0; i < S.nodeFlash.length; i++) S.nodeFlash[i] *= Math.exp(-k/0.26);
+  S.ntFlash *= Math.exp(-k/0.9);
+  S.particles.forEach(p => { p.p += p.sp * k * 1.6; });
+  for (let i = S.particles.length-1; i >= 0; i--) if (S.particles[i].p > 1.1) S.particles.splice(i,1);
+  if (S.release > 0 && S.caT < 0.02 && S.ntFlash < 0.02) S.release *= Math.exp(-k/1.2);
+
+  drawScope(); drawCond(); drawAxon(); updateUI();
+  requestAnimationFrame(loop);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   8 · ARRANQUE
+   ═══════════════════════════════════════════════════════════════ */
+bindIons();
+settle();
+syncIons();
+$('rVel').textContent = V_MY + ' m/s';
+addEventListener('resize', () => { drawScope(); drawCond(); drawAxon(); });
+requestAnimationFrame(loop);
+</script>

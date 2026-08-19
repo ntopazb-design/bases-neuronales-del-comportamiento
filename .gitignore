@@ -1,0 +1,10 @@
+# Permisos aprobados sobre la marcha en cada sesión: cambian constantemente
+# y son personales de esta máquina. La configuración estable vive en
+# .claude/settings.json, que sí se versiona.
+.claude/settings.local.json
+
+# Basura de Windows y de Google Drive
+Thumbs.db
+desktop.ini
+*.tmp
+~$*
