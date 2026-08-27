@@ -1,0 +1,1959 @@
+<meta charset="utf-8">
+<title>La Sinapsis en Acción</title>
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Escena 1 · Botones sinápticos, receptores y corriente
+   postsináptica excitatoria o inhibitoria.
+
+   Fondo oscuro a propósito: todo el peso visual lo lleva la luz
+   (glutamato ámbar, GABA cian) y sobre blanco el bloom se lava.
+   La temperatura de color hace el trabajo pedagógico — cálido
+   excita, frío inhibe — antes incluso de leer un solo rótulo.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  color-scheme:dark;
+  --bg:#06080E;
+  --bg-2:#0B0F1A;
+  --panel:#0E131F;
+  --line:#1E2637;
+  --line-soft:#161C29;
+
+  --ink:#E9EDF7;
+  --ink-2:#96A1B8;
+  --ink-3:#5D6880;
+
+  /* Excitatorio: glutamato → AMPA → entra Na⁺ → despolariza */
+  --exc:#FFA24B;  --exc-2:#FFC98A;  --exc-deep:#C2571A;
+  /* Inhibitorio: GABA → GABA_A → entra Cl⁻ → hiperpolariza */
+  --inh:#45C8F0;  --inh-2:#9BE2FA;  --inh-deep:#1B7FA8;
+
+  /* A diez píxeles un hexágono y un círculo son el mismo borrón: la forma
+     no basta para separar el neurotransmisor del ion. Lo que manda a ese
+     tamaño es el color, así que cada cosa lleva el suyo. Los iones toman
+     la paleta del resto del curso, para que Na⁺ sea Na⁺ en las tres piezas. */
+  --nt-exc:#E86FC4;  --nt-exc-2:#FBA8E0;   /* glutamato: magenta      */
+  --nt-inh:#9B7BF5;  --nt-inh-2:#C6B2FF;   /* GABA: violeta           */
+  --ion-na:#E0522A;  --ion-na-2:#FF8F63;   /* sodio: naranja rojizo   */
+  --ion-cl:#2FA88E;  --ion-cl-2:#6FDDC3;   /* cloruro: verde azulado  */
+
+  --membrane:#7C8BA8;
+  --cyto:#131A2A;
+
+  --mono:"Cascadia Mono","Cascadia Code",ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:15.5px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px 64px}
+h1,h2{margin:0;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.lab{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:600;
+}
+
+/* ── Cabecera ──────────────────────────────────────────────── */
+.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--bg-2),var(--bg))}
+.top-in{
+  max-width:1240px;margin:0 auto;padding:18px 22px;
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+}
+.top h1{font-size:21px}
+.top .sub{font-size:13px;color:var(--ink-3);margin-right:auto}
+.stagechip{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 11px;border-radius:999px;color:var(--ink-2);
+  border:1px solid var(--line);background:var(--panel);
+}
+
+/* ── Escenario ─────────────────────────────────────────────── */
+.stage{
+  margin-top:20px;border:1px solid var(--line);border-radius:16px;
+  background:var(--bg-2);overflow:hidden;position:relative;
+  box-shadow:0 24px 60px -30px #000, inset 0 1px 0 #ffffff08;
+}
+.canvas-box{position:relative;overflow-x:auto}
+.canvas-box>canvas{display:block;width:100%;min-width:860px;cursor:pointer}
+
+/* ── Leyenda ───────────────────────────────────────────────────
+   Sin esto el lector tiene que deducir qué es cada bolita, y con
+   media docena de cosas en movimiento eso no ocurre. */
+.key{
+  display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;
+  margin-top:12px;padding:11px 16px;
+  border:1px solid var(--line);border-radius:12px;background:var(--panel);
+}
+.key .lab{margin-right:2px}
+.key .it{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.key .sw{width:15px;height:15px;flex:none;background:var(--c);box-shadow:0 0 11px -2px var(--c)}
+.key .sw.hex{clip-path:polygon(100% 50%,75% 93%,25% 93%,0 50%,25% 7%,75% 7%)}
+.key .sw.ion{border-radius:50%;border:1.5px solid rgba(5,7,12,.6)}
+.key .sw.rec{
+  width:13px;height:17px;border-radius:3px;background:linear-gradient(#9AA7C2,#5E6C8A);
+  box-shadow:none;border:1px solid #B3BFD6;
+}
+.key .sep{width:1px;height:18px;background:var(--line)}
+
+/* ── Controles ─────────────────────────────────────────────── */
+.controls{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+button.act{
+  font-family:var(--sans);font-size:14px;font-weight:600;
+  border-radius:10px;padding:11px 17px;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  display:inline-flex;align-items:center;gap:9px;
+  transition:border-color .14s,background .14s,transform .07s,box-shadow .14s;
+}
+button.act:hover{background:#141B2A;border-color:#2C3A54}
+button.act:active{transform:translateY(1px)}
+button.act:focus-visible{outline:2px solid var(--ink-2);outline-offset:2px}
+button.act .dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+button.act.exc{--c:var(--exc)} button.act.inh{--c:var(--inh)}
+button.act.exc:hover{border-color:var(--exc-deep);box-shadow:0 0 22px -8px var(--exc)}
+button.act.inh:hover{border-color:var(--inh-deep);box-shadow:0 0 22px -8px var(--inh)}
+button.act[aria-pressed="true"]{background:#17203200;border-color:var(--ink-3)}
+kbd{
+  font-family:var(--mono);font-size:10.5px;background:#0A0E17;
+  border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;
+  padding:1px 5px;color:var(--ink-3);
+}
+.hint{font-size:12.5px;color:var(--ink-3);margin-left:auto}
+
+/* ── Fichas de lectura ─────────────────────────────────────── */
+.below{display:grid;gap:14px;grid-template-columns:1fr 1fr;margin-top:18px}
+@media (max-width:900px){ .below{grid-template-columns:1fr} }
+.card{
+  border:1px solid var(--line);border-radius:14px;background:var(--panel);
+  padding:16px 18px;position:relative;overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--c);
+  box-shadow:0 0 20px var(--c);
+}
+.card.exc{--c:var(--exc)} .card.inh{--c:var(--inh)}
+.card h2{font-size:15px;color:var(--c);margin-bottom:3px}
+.card .form{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-bottom:10px}
+.card p{margin:0;color:var(--ink-2);font-size:14px}
+.chain{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:12px;
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
+}
+.chain span{padding:3px 8px;border-radius:6px;background:#0A0E17;border:1px solid var(--line)}
+.chain i{color:var(--c);font-style:normal}
+footer{
+  margin-top:32px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--ink-3);max-width:82ch;
+}
+@media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important} }
+
+/* ═══════════════════════════════════════════════════════════════
+   FUNDAMENTO TEÓRICO — el texto de estudio que acompaña a la
+   escena. Va al final a propósito: primero se toca, después se
+   lee. Sobre negro el cuerpo de texto usa --ink-2, no --ink:
+   el blanco puro en párrafos largos deslumbra.
+   ═══════════════════════════════════════════════════════════════ */
+.theory{max-width:1060px;margin:44px auto 0;padding-top:30px;border-top:1px solid var(--line)}
+.theory-head{max-width:70ch}
+.theory-head h2{font-size:24px;margin-top:8px}
+.theory-head .lede{margin:12px 0 0;color:var(--ink-2);font-size:15.5px;line-height:1.62}
+.th-grid{display:grid;gap:14px;margin-top:26px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:840px){ .th-grid{grid-template-columns:minmax(0,1fr)} }
+.th{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:17px 19px 18px;box-shadow:0 18px 44px -34px #000;
+}
+.th h3{font-size:15.5px;margin-bottom:10px}
+.th h3 i{
+  font-family:var(--mono);font-style:normal;font-weight:600;font-size:11px;
+  letter-spacing:.1em;color:var(--ink-3);margin-right:9px;
+}
+.th p{margin:0 0 11px;color:var(--ink-2);font-size:14.5px;line-height:1.62}
+.th p:last-child{margin-bottom:0}
+.th strong{color:var(--ink);font-weight:600}
+.th em{color:var(--ink);font-style:italic}
+.th .t{font-family:var(--mono);font-size:12.5px;background:#0A0E17;border:1px solid var(--line-soft);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.th.exc h3{color:var(--exc)} .th.inh h3{color:var(--inh)}
+.th.wide{grid-column:1/-1;border-left:3px solid var(--nt-exc)}
+.th.wide h3{color:var(--nt-exc-2)}
+.theory a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--line)}
+.theory a:hover{text-decoration-color:currentColor}
+.toteoria{
+  font-size:12.5px;color:var(--ink-3);text-decoration:none;white-space:nowrap;
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+  transition:color .14s,border-color .14s;
+}
+.toteoria:hover{color:var(--ink);border-color:var(--ink-2)}
+@media print{ .theory{break-before:page} }
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <h1>La Sinapsis en Acción</h1>
+    <span class="sub">Botones sinápticos, receptores y la corriente que generan</span>
+      <a class="toteoria" href="#teoria">Fundamento teórico ↓</a>
+    <span class="stagechip">Escena 1 · la sinapsis</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="stage">
+    <div class="canvas-box"><canvas id="cv" height="800"></canvas></div>
+  </section>
+
+  <div class="key">
+    <span class="lab">EN EL DIBUJO</span>
+    <span class="it"><i class="sw hex" style="--c:var(--nt-exc)"></i>glutamato</span>
+    <span class="it"><i class="sw hex" style="--c:var(--nt-inh)"></i>GABA</span>
+    <span class="sep"></span>
+    <span class="it"><i class="sw ion" style="--c:var(--ion-na)"></i>Na⁺ del líquido de fuera</span>
+    <span class="it"><i class="sw ion" style="--c:var(--ion-cl)"></i>Cl⁻ del líquido de fuera</span>
+    <span class="sep"></span>
+    <span class="it"><i class="sw rec"></i>receptor</span>
+    <span class="it" style="color:var(--ink-3)">los hexágonos violeta se quedan en el receptor · las esferas con carga ya estaban fuera y entran por el poro</span>
+  </div>
+
+  <div class="controls">
+    <button class="act exc" id="bExc"><span class="dot"></span>Disparar excitatoria <kbd>E</kbd></button>
+    <button class="act inh" id="bInh"><span class="dot"></span>Disparar inhibitoria <kbd>I</kbd></button>
+    <button class="act" id="bBoth">Las dos a la vez <kbd>A</kbd></button>
+    <button class="act" id="bTrain">Tren excitatorio ×5 <kbd>T</kbd></button>
+    <button class="act" id="bAuto" aria-pressed="false">Actividad espontánea</button>
+    <button class="act" id="bReset">Reiniciar</button>
+    <span class="hint">También puedes hacer clic en cualquier botón sináptico del dibujo</span>
+  </div>
+
+  <div class="below">
+    <div class="card exc">
+      <h2>Sinapsis excitatoria</h2>
+      <div class="form">glutamato · receptor AMPA · sobre espina dendrítica</div>
+      <p>El botón suelta <strong>glutamato</strong>, que cruza la hendidura y se <strong>acopla</strong> al
+      receptor — se queda fuera, encajado en él. El receptor abre entonces su poro y por ahí entra
+      <strong>Na⁺</strong>, que es positivo: el interior se vuelve <em>menos</em> negativo. Eso es un
+      <strong>PEPS</strong>, y acerca la neurona a disparar.</p>
+      <div class="chain">
+        <span>glutamato</span><i>se acopla a</i><span>AMPA</span><i>abre el poro →</i><span>entra Na⁺</span><i>→</i>
+        <span>despolariza</span><i>→</i><span>PEPS ↑</span>
+      </div>
+    </div>
+    <div class="card inh">
+      <h2>Sinapsis inhibitoria</h2>
+      <div class="form">GABA · receptor GABA<sub>A</sub> · sobre el tronco dendrítico</div>
+      <p>El botón suelta <strong>GABA</strong>, que se <strong>acopla</strong> a su receptor sin llegar a
+      entrar. El receptor abre su poro y por ahí entra <strong>Cl⁻</strong>, que es negativo: el interior se
+      vuelve <em>más</em> negativo. Eso es un <strong>PIPS</strong>, y aleja la neurona de disparar.</p>
+      <div class="chain">
+        <span>GABA</span><i>se acopla a</i><span>GABA<sub>A</sub></span><i>abre el poro →</i><span>entra Cl⁻</span><i>→</i>
+        <span>hiperpolariza</span><i>→</i><span>PIPS ↓</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── Fundamento teórico ───────── -->
+  <section class="theory" id="teoria" aria-labelledby="h-teoria">
+    <div class="theory-head">
+      <span class="lab">Fundamento teórico</span>
+      <h2 id="h-teoria">PEPS, PIPS y la decisión de disparar</h2>
+      <p class="lede">
+        La escena de arriba muestra las dos sinapsis funcionando. Lo que sigue es el marco: por qué ninguna de
+        las dos manda por sí sola, y cómo la neurona convierte una lluvia de mensajes contradictorios en una
+        respuesta única.
+      </p>
+    </div>
+
+    <div class="th-grid">
+      <article class="th exc">
+        <h3><i>01</i>Un mismo mecanismo, dos signos</h3>
+        <p>Las dos sinapsis del dibujo hacen exactamente lo mismo hasta el último paso: sueltan un mensajero, el
+        mensajero se acopla a un receptor <em>por fuera</em>, y el receptor abre un poro. Lo único que cambia es
+        qué ion pasa por ese poro y hacia dónde lo empuja su gradiente.</p>
+        <p>El <strong>glutamato</strong> abre receptores AMPA, que dejan pasar <strong>sodio</strong> hacia
+        dentro. El sodio es positivo y hay muchísimo fuera, así que entra y vuelve el interior menos negativo:
+        eso es despolarizar, y esa pequeña subida es un <strong>PEPS</strong>, un potencial postsináptico
+        excitador.</p>
+        <p>El <strong>GABA</strong> abre receptores GABA<sub>A</sub>, que dejan pasar <strong>cloro</strong>. El
+        cloro es negativo y también abunda fuera, así que entra y el interior se vuelve más negativo:
+        hiperpolariza. Eso es un <strong>PIPS</strong>, un potencial postsináptico inhibidor.</p>
+        <p>Ni el glutamato ni el GABA son excitador o inhibidor por naturaleza. Lo son porque el receptor con el
+        que se encuentran abre un poro para un ion o para otro. <strong>El signo lo pone el receptor, no el
+        mensajero.</strong></p>
+      </article>
+
+      <article class="th">
+        <h3><i>02</i>Ningún mensaje decide nada por sí solo</h3>
+        <p>Un solo PEPS mueve el voltaje del soma menos de un milivoltio, cuando para llegar al umbral hacen
+        falta diez o veinte. Un solo PIPS tampoco es una orden de callar.</p>
+        <p>Los potenciales postsinápticos son <strong>graduados</strong>: su tamaño depende de cuánto
+        neurotransmisor haya y de cuántos receptores se abran, al contrario que el potencial de acción, que es
+        siempre igual. Y se apagan solos, porque viajan de forma pasiva por la dendrita y pierden amplitud por
+        el camino.</p>
+        <p>La forma útil de pensarlos es como <strong>votos</strong>, no como órdenes. Una neurona piramidal
+        recibe del orden de diez mil sinapsis. Lo que determina si dispara no es ninguna de ellas: es el
+        recuento.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>03</i>Sumar en el tiempo y en el espacio</h3>
+        <p>El recuento se hace de dos maneras a la vez.</p>
+        <p>La <strong>suma temporal</strong> ocurre cuando un mismo botón dispara varias veces seguidas. Como
+        cada PEPS tarda unos milisegundos en apagarse, si el siguiente llega antes de que el anterior se haya
+        disipado se montan uno encima de otro y crecen. Cuánto dura esa ventana lo fija la constante de tiempo
+        de la membrana. Prueba el tren excitatorio de la escena y verás la escalera.</p>
+        <p>La <strong>suma espacial</strong> ocurre cuando llegan mensajes por sitios distintos a la vez. Dos
+        PEPS simultáneos en dos dendritas se suman en el soma; un PEPS y un PIPS simultáneos se cancelan en
+        parte.</p>
+        <p>En la práctica, disparar exige que muchas entradas coincidan en una ventana de pocos milisegundos.
+        Eso convierte a la neurona en un <strong>detector de coincidencias</strong> más que en un contador: le
+        importa tanto cuántas señales llegan como cuándo llegan.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>04</i>Dónde se posa la sinapsis cambia su poder</h3>
+        <p>El dibujo respeta una regla anatómica que no es un adorno: las sinapsis excitadoras se posan sobre las
+        <strong>espinas dendríticas</strong>, esos pequeños hongos que salen de la dendrita; las inhibidoras se
+        colocan sobre el tronco y sobre el soma, mucho más cerca del punto de decisión.</p>
+        <p>La espina es un compartimento casi aislado. Lo que entra en ella —sobre todo el calcio— se queda
+        dentro, sin diluirse en el resto de la dendrita. Eso permite que cada sinapsis se refuerce o se debilite
+        por su cuenta, sin arrastrar a sus vecinas. Las espinas cambian de forma con la experiencia, y crecen o
+        desaparecen a lo largo de la vida.</p>
+        <p>La posición de la inhibición es igual de deliberada. Una sinapsis inhibidora colocada entre la
+        dendrita y el soma no cancela un PEPS concreto: cancela <em>todo</em> lo que pase por ahí. Y no siempre
+        lo hace bajando el voltaje — a veces el poro abierto se limita a dejar escapar la corriente que venía de
+        arriba, como un desagüe abierto en mitad del recorrido. Es la <strong>inhibición de derivación</strong>,
+        y funciona aunque el voltaje apenas se mueva.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>05</i>El veredicto se emite en un solo punto</h3>
+        <p>Toda esa suma no se evalúa en cualquier sitio. El punto de decisión es el <strong>cono axónico</strong>,
+        el arranque del axón, donde la densidad de canales de sodio dependientes de voltaje es muchísimo mayor
+        que en el resto de la célula.</p>
+        <p>Ahí, y solo ahí, se compara el voltaje que ha llegado con el umbral. Si lo supera, arranca un
+        potencial de acción y la neurona emite su respuesta — siempre del mismo tamaño, la regla del todo o
+        nada. Si no lo supera, no pasa nada y todos esos mensajes se disipan sin dejar rastro.</p>
+        <p>Por eso una sinapsis inhibidora colocada cerca del cono axónico tiene un poder desproporcionado:
+        está a la puerta misma de la sala donde se vota.</p>
+      </article>
+
+      <article class="th inh">
+        <h3><i>06</i>El equilibrio entre excitación e inhibición</h3>
+        <p>Un circuito sano mantiene la excitación y la inhibición en una proporción bastante ajustada, y ese
+        equilibrio es más frágil de lo que parece.</p>
+        <p>Si la inhibición falla, la excitación se realimenta sin freno y la actividad se propaga por todo el
+        tejido: eso es, en esencia, una <strong>crisis epiléptica</strong>. No hace falta que la excitación
+        aumente; basta con que el freno se afloje.</p>
+        <p>Es también por donde entran algunos de los fármacos más usados. Las <strong>benzodiacepinas</strong>,
+        los barbitúricos y el alcohol actúan sobre el receptor GABA<sub>A</sub> haciendo que su poro deje pasar
+        más cloro cuando el GABA se acopla. No inventan inhibición: amplifican la que ya había. De ahí que
+        sirvan a la vez para la ansiedad, para el insomnio y para cortar una crisis — y de ahí también que
+        mezclarlos sea peligroso.</p>
+        <p>En el otro extremo, las alteraciones del cociente entre excitación e inhibición aparecen como
+        hipótesis en trastornos del neurodesarrollo y en la esquizofrenia: un circuito no falla solo por tener
+        neuronas malas, sino por tener mal calibrada la proporción.</p>
+      </article>
+
+      <article class="th wide">
+        <h3><i>07</i>El PEPS no es una constante: es lo que se aprende</h3>
+        <p>La escena muestra sinapsis de fuerza fija, pero una sinapsis real no lo es. El tamaño del PEPS que
+        produce puede cambiar y quedarse cambiado durante horas, días o más.</p>
+        <p>El mecanismo mejor conocido depende de un segundo receptor de glutamato, el <strong>NMDA</strong>, que
+        tiene una propiedad peculiar: además de que se le acople glutamato, necesita que la membrana ya esté
+        despolarizada para abrirse, porque en reposo lo tapona un ion de magnesio. Solo se abre si coinciden las
+        dos condiciones — mensaje que llega y célula que ya estaba activa. Es un detector de coincidencia
+        metido en una sola molécula.</p>
+        <p>Cuando se abre deja entrar calcio en la espina, y ese calcio pone en marcha los cambios que refuerzan
+        la sinapsis: más receptores AMPA en la membrana. La sinapsis reforzada producirá un PEPS mayor con el
+        mismo mensaje. Es la <strong>potenciación a largo plazo</strong>, y es la traducción molecular de la
+        vieja intuición de Hebb: las neuronas que se activan juntas acaban conectándose más fuerte.</p>
+        <p>Ahí se cierra el recorrido del curso. Un gradiente de iones sostiene un voltaje; un voltaje que cruza
+        un umbral produce una espiga; una espiga libera un mensajero; un mensajero abre un poro y produce un
+        voto; miles de votos deciden la siguiente espiga; y el peso de cada voto cambia con la experiencia. Eso
+        último es aprender.</p>
+        <p>El recorrido completo está en el <a href="Laboratorio%20del%20Axon.html">Laboratorio del Axón</a> y en
+        <a href="La%20Sinapsis%20Paso%20a%20Paso.html">La Sinapsis Paso a Paso</a>.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer>
+    Un detalle que el dibujo respeta: las sinapsis <strong>excitatorias</strong> suelen posarse sobre las
+    <strong>espinas dendríticas</strong>, esos pequeños hongos que salen de la dendrita, mientras que las
+    <strong>inhibitorias</strong> se colocan directamente sobre el tronco, más cerca del soma — desde ahí
+    vetan mejor todo lo que llega. Las proporciones sí están exageradas: la hendidura real mide unos 20
+    nanómetros y todo esto ocurre en milésimas de segundo.
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+const lerp  = (a,b,t) => a + (b-a)*t;
+const ease  = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+const rnd   = (a,b) => a + Math.random()*(b-a);
+
+/* ═══════════════════════════════════════════════════════════════
+   PALETA
+   ═══════════════════════════════════════════════════════════════ */
+let PAL = {};
+function readPalette(){
+  const cs = getComputedStyle(document.documentElement);
+  const g = n => cs.getPropertyValue('--'+n).trim();
+  PAL = {
+    bg:g('bg'), bg2:g('bg-2'), panel:g('panel'), line:g('line'), lineSoft:g('line-soft'),
+    ink:g('ink'), ink2:g('ink-2'), ink3:g('ink-3'),
+    exc:g('exc'), exc2:g('exc-2'), excDeep:g('exc-deep'),
+    inh:g('inh'), inh2:g('inh-2'), inhDeep:g('inh-deep'),
+    ntExc:g('nt-exc'), ntExc2:g('nt-exc-2'), ntInh:g('nt-inh'), ntInh2:g('nt-inh-2'),
+    ionNa:g('ion-na'), ionNa2:g('ion-na-2'), ionCl:g('ion-cl'), ionCl2:g('ion-cl-2'),
+    membrane:g('membrane'), cyto:g('cyto'),
+  };
+}
+readPalette();
+
+function hexA(hex, a){
+  const s = String(hex).trim();
+  if (s[0] !== '#') return s;
+  let r,g,b;
+  if (s.length === 4){ r=parseInt(s[1]+s[1],16); g=parseInt(s[2]+s[2],16); b=parseInt(s[3]+s[3],16); }
+  else { r=parseInt(s.slice(1,3),16); g=parseInt(s.slice(3,5),16); b=parseInt(s.slice(5,7),16); }
+  return `rgba(${r},${g},${b},${a})`;
+}
+const tint = t => t === 'exc' ? PAL.exc : PAL.inh;
+const tint2 = t => t === 'exc' ? PAL.exc2 : PAL.inh2;
+/* `tint` es el color de la SINAPSIS (botón, borde del receptor, corriente).
+   El neurotransmisor y el ion tienen el suyo, que es de lo que iba todo esto. */
+const ntCol  = t => t === 'exc' ? PAL.ntExc  : PAL.ntInh;
+const ntCol2 = t => t === 'exc' ? PAL.ntExc2 : PAL.ntInh2;
+const ionCol  = t => t === 'exc' ? PAL.ionNa  : PAL.ionCl;
+const ionCol2 = t => t === 'exc' ? PAL.ionNa2 : PAL.ionCl2;
+
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+    const rad = Math.min(typeof r==='number'?r:0, Math.abs(w)/2, Math.abs(h)/2);
+    this.moveTo(x+rad,y);
+    this.arcTo(x+w,y, x+w,y+h, rad); this.arcTo(x+w,y+h, x,y+h, rad);
+    this.arcTo(x,y+h, x,y, rad);     this.arcTo(x,y, x+w,y, rad);
+    this.closePath(); return this;
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LIENZOS
+   El visible y uno oculto donde se pinta SOLO lo que emite luz.
+   Ese se desenfoca y se suma encima: es el bloom, y es lo que da
+   el aspecto luminoso sin tener que dibujar halos a mano.
+   ═══════════════════════════════════════════════════════════════ */
+let ctx, gctx, gcv, W, H, DPR = 1;
+const GLOW_S = 0.5;   // el lienzo de luz va a media resolución
+
+const HAS_FILTER = (() => {
+  const c = document.createElement('canvas').getContext('2d');
+  c.filter = 'blur(2px)';
+  return c.filter === 'blur(2px)';
+})();
+
+function fit(){
+  const cv = $('cv');
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(cv.getBoundingClientRect().width || 1000));
+  const h = +cv.getAttribute('height');
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){
+    cv.width  = Math.round(w*dpr);
+    cv.height = Math.round(h*dpr);
+    cv.style.height = h+'px';
+    if (!gcv) gcv = document.createElement('canvas');
+    gcv.width = Math.max(1, Math.round(cv.width*GLOW_S));
+    gcv.height = Math.max(1, Math.round(cv.height*GLOW_S));
+    layoutDirty = true;
+  }
+  DPR = dpr;
+  ctx  = cv.getContext('2d');   ctx.setTransform(dpr,0,0,dpr,0,0);
+  gctx = gcv.getContext('2d');  gctx.setTransform(dpr*GLOW_S,0,0,dpr*GLOW_S,0,0);
+  if (W !== w) layoutDirty = true;
+  W = w; H = h;
+}
+
+const mono = (px,wt) => `${wt||400} ${px}px "Cascadia Mono",ui-monospace,Consolas,monospace`;
+function txt(c, s, x, y, col, size, align, weight){
+  c.font = mono(size||11, weight||600);
+  c.fillStyle = col || PAL.ink3;
+  c.textAlign = align || 'center';
+  c.textBaseline = 'middle';
+  c.fillText(s, x, y);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GEOMETRÍA DE LA DENDRITA
+   Una curva suave que engorda hacia la derecha, porque hacia allí
+   está el soma. Todo lo demás se cuelga de ella.
+   ═══════════════════════════════════════════════════════════════ */
+let layoutDirty = true;
+let DEND = null;
+const SCENE_H = 560;          // la escena ocupa arriba; abajo va el registro
+const DEND_Y  = 442;
+
+function catmull(p0,p1,p2,p3,t){
+  const t2=t*t, t3=t2*t;
+  return {
+    x:0.5*((2*p1.x)+(-p0.x+p2.x)*t+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3),
+    y:0.5*((2*p1.y)+(-p0.y+p2.y)*t+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3),
+  };
+}
+
+function buildLayout(){
+  const key = [
+    {x:-30,      y:DEND_Y+26},
+    {x:36,       y:DEND_Y+20},
+    {x:W*0.28,   y:DEND_Y+2},
+    {x:W*0.54,   y:DEND_Y-10},
+    {x:W*0.79,   y:DEND_Y-2},
+    {x:W-30,     y:DEND_Y+14},
+    {x:W+40,     y:DEND_Y+20},
+  ];
+  const N = 220, pts = [];
+  for (let i=0;i<N;i++){
+    const u = i/(N-1), seg = u*(key.length-3);
+    const k = Math.min(Math.floor(seg), key.length-4);
+    const p = catmull(key[k],key[k+1],key[k+2],key[k+3], seg-k);
+    p.u = u;
+    p.th = lerp(40, 54, ease(u));       // más gruesa hacia el soma
+    pts.push(p);
+  }
+  // normales, para poder colgar espinas y sinapsis de la superficie
+  for (let i=0;i<pts.length;i++){
+    const a = pts[Math.max(0,i-1)], b = pts[Math.min(pts.length-1,i+1)];
+    const dx = b.x-a.x, dy = b.y-a.y, n = Math.hypot(dx,dy)||1;
+    // En canvas la Y crece hacia abajo, así que la normal "hacia arriba"
+    // es (dy,-dx) y no (-dy,dx): con la otra, todo lo que cuelga de la
+    // dendrita — espinas, receptores, botones — se iba por debajo.
+    pts[i].nx = dy/n; pts[i].ny = -dx/n;
+  }
+  DEND = pts;
+
+  // Cuatro sinapsis. Excitatorias sobre espina, inhibitorias sobre el tronco.
+  SYN.length = 0;
+  const spec = [
+    {u:0.17, type:'exc', spine:true },
+    {u:0.40, type:'inh', spine:false},
+    {u:0.63, type:'exc', spine:true },
+    {u:0.85, type:'inh', spine:false},
+  ];
+  makeBackdrop();
+  makeSpines(spec.map(x => x.u));
+
+  spec.forEach((s,i) => {
+    const p = DEND[Math.round(s.u*(DEND.length-1))];
+    const surf = { x:p.x + p.nx*p.th, y:p.y + p.ny*p.th };
+    const stalk = s.spine ? 36 : 0, head = s.spine ? 24 : 0;
+    // Centro de la cabeza de la espina, y aparte el plano donde se
+    // posan los receptores, que es su CARA superior. Usar el centro
+    // como punto de contacto hacía que el radio de la cabeza se comiera
+    // media hendidura y el neurotransmisor no tuviera hueco que cruzar.
+    const headC = s.spine
+      ? { x:surf.x + p.nx*(stalk+head), y:surf.y + p.ny*(stalk+head) }
+      : null;
+    const post = s.spine
+      ? { x:surf.x + p.nx*(stalk+head*2-6), y:surf.y + p.ny*(stalk+head*2-6) }
+      : surf;
+    // La hendidura real son ~20 nm; aquí va exagerada a propósito,
+    // porque con el hueco a escala el neurotransmisor no se ve cruzar.
+    const cleft = 44;
+    const bR = s.spine ? 52 : 48;
+    const bout = { x:post.x + p.nx*(cleft+bR)*0.96 + (s.spine?0:6),
+                   y:post.y + p.ny*(cleft+bR) };
+    SYN.push({
+      id:i, type:s.type, spine:s.spine, u:s.u,
+      nx:p.nx, ny:p.ny, surf, stalk, head, headC, post, bout, r:bR,
+      lastFire:-1e9, armed:true, ves:makeVesicles(bR),
+      axSway: rnd(-34, 34),
+      varic: [{u:rnd(.22,.34), rx:rnd(9,13), ry:rnd(7,10), rot:rnd(-.5,.5)},
+              {u:rnd(.55,.68), rx:rnd(8,12), ry:rnd(6,9),  rot:rnd(-.5,.5)}],
+      lumps: [{k:3, ph:rnd(0,6.28), amp:rnd(.020,.045)},
+              {k:5, ph:rnd(0,6.28), amp:rnd(.014,.030)},
+              {k:2, ph:rnd(0,6.28), amp:rnd(.018,.036)}],
+      recs:makeReceptors(post, p.nx, p.ny, s.spine),
+    });
+  });
+}
+
+/* Los receptores dejan de ser algo que se dibuja al vuelo y pasan a ser
+   objetos con estado: dónde están, cuánto neurotransmisor tienen acoplado
+   y cuánto abierto está su poro. Todo lo demás cuelga de eso. */
+function makeReceptors(post, nx, ny, spine){
+  const n = 5, span = spine ? 19 : 32, out = [];
+  for (let i=0;i<n;i++){
+    const f = (i/(n-1) - 0.5) * 2;
+    out.push({
+      f,
+      x: post.x - ny*f*span,  y: post.y + nx*f*span,
+      bound: 0, open: 0,
+    });
+  }
+  return out;
+}
+
+function makeVesicles(r){
+  const v = [];
+  for (let i=0;i<15;i++){
+    const a = rnd(0, Math.PI*2), rad = Math.sqrt(Math.random())*(r-19);
+    v.push({ a, rad, ph:rnd(0,6.28), rr:rnd(4.0,5.6) });
+  }
+  return v;
+}
+
+const SYN = [];
+
+/* Punto y normal a lo largo de la dendrita, buscando por x. */
+function dendAt(x){
+  let best = DEND[0];
+  for (const p of DEND) if (Math.abs(p.x-x) < Math.abs(best.x-x)) best = p;
+  return best;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODELO ELÉCTRICO
+   Cada sinapsis que dispara añade un potencial postsináptico con
+   forma de función alfa. Se suman sin más, que es justo la idea
+   que hay que ver: los PEPS empujan arriba, los PIPS abajo.
+   ═══════════════════════════════════════════════════════════════ */
+const REST = -70, THRESH = -55, VMIN = -84, VMAX = -34;
+const AMP  = { exc:+7.6, inh:-6.2 };
+const TAU  = { exc:0.068, inh:0.086 };   // el GABA_A es algo más lento
+
+let events = [];     // {t, type, syn}
+let spikes = [];     // {t}
+let trace  = [];     // {t, v}
+let lastSpike = -1e9;
+
+function vmAt(t){
+  let v = REST;
+  for (const e of events){
+    const dt = (t - e.t)/1000;
+    if (dt < 0 || dt > 1.2) continue;
+    const tau = TAU[e.type];
+    v += AMP[e.type] * (dt/tau) * Math.exp(1 - dt/tau);
+  }
+  // tras un disparo, breve hiperpolarización posterior
+  for (const s of spikes){
+    const dt = (t - s.t)/1000;
+    if (dt < 0 || dt > 0.6) continue;
+    v -= 7 * Math.exp(-dt/0.13);
+  }
+  return v;
+}
+
+function fire(type, synId){
+  const t = performance.now();
+  const cands = SYN.filter(s => s.type === type);
+  if (!cands.length) return;
+  const s = synId == null ? cands[Math.floor(Math.random()*cands.length)]
+                          : SYN[synId];
+  s.lastFire = t;
+  lastSynId = s.id;
+  releaseBurst(s, t);
+}
+
+function reset(){
+  events = []; spikes = []; trace = []; parts.length = 0;
+  firedRid.clear(); seedAmbient();
+  SYN.forEach(s => {
+    s.lastFire = -1e9; s.armed = true;
+    s.recs.forEach(r => { r.bound = 0; r.open = 0; });
+  });
+  lastSpike = -1e9;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PARTÍCULAS
+   ═══════════════════════════════════════════════════════════════ */
+const parts = [];   // neurotransmisor
+
+/* Cada molécula sale hacia UN receptor concreto. Unas cuantas salen sin
+   destino y se pierden por la hendidura, que es lo que pasa de verdad:
+   no todo lo que se libera acaba acoplado. */
+let releaseSeq = 0;
+const firedRid = new Set();
+
+function releaseBurst(s, t){
+  const n = 22;
+  const rid = ++releaseSeq;
+  for (let i=0;i<n;i++){
+    // Se guarda el ÍNDICE del receptor, no el objeto: al redimensionar la
+    // ventana se reconstruye la geometría y una referencia directa dejaba
+    // a las moléculas en vuelo apuntando a receptores muertos — el poro
+    // no volvía a abrirse en toda la sesión.
+    const rec = i < 10 ? (i % 5) : -1;
+    const spread = rec >= 0 ? rnd(-0.5, 0.5) : rnd(-1.25, 1.25);
+    const dirx = -s.nx*Math.cos(spread) - s.ny*Math.sin(spread);
+    const diry = -s.ny*Math.cos(spread) + s.nx*Math.sin(spread);
+    const sp = rnd(1.5, 2.4);
+    parts.push({
+      x: s.bout.x - s.nx*(s.r-2) + rnd(-8,8),
+      y: s.bout.y - s.ny*(s.r-2) + rnd(-4,4),
+      vx: dirx*sp, vy: diry*sp,
+      born: t + rnd(0,70), life: rnd(950,1500),
+      r: rnd(3.4,4.6), type: s.type, syn: s.id,
+      rec, rid, docked:false, dockT:0, dwell:rnd(560,980), ox:0, oy:0, rot:rnd(0,3.14),
+    });
+  }
+}
+
+/* Los iones nacen en la BOCA del poro, por fuera de la membrana, y lo
+   atraviesan hacia dentro. Antes aparecían ya sobre la superficie, sin
+   que se viera por dónde pasaban. */
+/* Con pocos fotogramas por segundo `dt` se dispara y una partícula puede
+   recorrer más que el radio de acoplamiento en un solo paso: lo atraviesa
+   sin detectarlo y el receptor no se abre jamás. Se integra a subpasos
+   fijos para que el resultado no dependa de la velocidad de la máquina. */
+function stepParticles(t, dt){
+  const sub = Math.max(1, Math.ceil(dt/18));
+  for (let n=0;n<sub;n++) integrateParticles(t, dt/sub);
+}
+
+function integrateParticles(t, dt){
+  const k = dt*0.06;
+  for (let i=parts.length-1;i>=0;i--){
+    const p = parts[i];
+    if (t < p.born) continue;
+    const age = t - p.born;
+
+    const s = SYN[p.syn];
+    const rec = p.rec >= 0 ? s.recs[p.rec] : null;
+
+    if (p.docked && rec){
+      // Acoplado: quieto en la cara EXTERNA del receptor. No cruza la
+      // membrana en ningún momento — no es eso lo que ocurre. La posición
+      // se deriva del receptor cada fotograma, así sigue pegado a él
+      // aunque la escena se recalcule.
+      p.x = rec.x + s.nx*13 + p.ox;
+      p.y = rec.y + s.ny*13 + p.oy;
+      if (t - p.dockT > p.dwell){
+        p.docked = false;
+        p.leaving = true;          // sin esto se reengancha al fotograma siguiente
+        p.vx = s.nx*rnd(.35,.8) + rnd(-.5,.5);
+        p.vy = s.ny*rnd(.35,.8) + rnd(-.5,.5);
+        p.life = age + 420;        // se suelta y se retira
+      }
+      continue;
+    }
+
+    if (age > p.life){ parts.splice(i,1); continue; }
+
+    const dockX = rec ? rec.x + s.nx*13 : 0, dockY = rec ? rec.y + s.ny*13 : 0;
+    if (rec && !p.leaving){
+      const dx = dockX - p.x, dy = dockY - p.y;
+      const d = Math.hypot(dx,dy) || 1;
+      p.vx += (dx/d)*0.34; p.vy += (dy/d)*0.34;
+    }
+    p.x += p.vx*k; p.y += p.vy*k;
+    p.vx += rnd(-.12,.12); p.vy += rnd(-.12,.12);
+    p.vx *= 0.978; p.vy *= 0.978;
+    keepOutsideMembrane(p);
+
+    if (rec && !p.leaving && Math.hypot(p.x-dockX, p.y-dockY) < DOCK_R){
+      p.docked = true; p.dockT = t; p.vx = p.vy = 0;
+      p.ox = rnd(-3.5,3.5); p.oy = rnd(-3,3);
+      p.x = dockX + p.ox; p.y = dockY + p.oy;
+      /* Una liberación, un potencial postsináptico, y nace en el instante
+         en que la primera molécula encaja. Atado antes a "el poro acaba de
+         abrirse", un tren rápido daba UN solo PEPS — el poro seguía abierto
+         de la vesícula anterior — y no se veía la suma temporal, que es
+         justo lo que el tren tiene que enseñar. */
+      if (!firedRid.has(p.rid)){
+        firedRid.add(p.rid);
+        if (firedRid.size > 300) firedRid.clear();
+        events.push({ t, type: s.type, syn: s.id });
+        if (events.length > 60) events = events.slice(-60);
+      }
+    }
+  }
+
+}
+
+/* Margen de acoplamiento algo mayor que el paso máximo por subpaso. */
+const DOCK_R = 13;
+
+/* El poro sigue al neurotransmisor acoplado, no a un cronómetro: se abre
+   porque hay algo encajado y se cierra cuando se suelta. */
+function stepReceptors(t, dt){
+  const rate = clamp(dt/48, 0, 1);
+  // Se recuenta desde las moléculas en lugar de mantener un contador: un
+  // contador se desincroniza en cuanto algo reconstruye los receptores o
+  // una partícula muere sin pasar por su rama de desacople.
+  for (const sy of SYN) for (const r of sy.recs) r.bound = 0;
+  for (const p of parts){
+    if (!p.docked || p.rec < 0) continue;
+    const r = SYN[p.syn].recs[p.rec];
+    if (r) r.bound++;
+  }
+  for (const s of SYN){
+    let maxOpen = 0;
+    for (const rec of s.recs){
+      rec.open += ((rec.bound > 0 ? 1 : 0) - rec.open) * rate;
+      if (rec.open > maxOpen) maxOpen = rec.open;
+    }
+    s.maxOpen = maxOpen;   // solo informativo; el PEPS lo dispara el acople
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DIBUJO · piezas
+   `g` es el lienzo de luz; lo que se pinta ahí acaba con halo.
+   ═══════════════════════════════════════════════════════════════ */
+
+function background(t){
+  const g0 = ctx.createLinearGradient(0,0,0,H);
+  g0.addColorStop(0, '#080B14'); g0.addColorStop(0.62, PAL.bg2); g0.addColorStop(1, '#05070C');
+  ctx.fillStyle = g0; ctx.fillRect(0,0,W,H);
+
+  // resplandor ambiental que respira, para que el fondo no sea plano
+  const br = 0.5 + 0.5*Math.sin(t/2600);
+  const gg = ctx.createRadialGradient(W*0.5, SCENE_H*0.52, 40, W*0.5, SCENE_H*0.52, W*0.62);
+  gg.addColorStop(0, hexA('#2A3E63', .16 + br*.05));
+  gg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = gg; ctx.fillRect(0,0,W,SCENE_H);
+}
+
+/* ── Plano de fondo ────────────────────────────────────────────
+   Neuritas desenfocadas por detrás de la escena. Es lo que separa
+   una lámina de una imagen: sin nada detrás, todo flota en el mismo
+   plano y el dibujo se lee como esquema. Se generan una vez por
+   trazado, no por fotograma, o parpadearían. */
+const BGN = [];
+function makeBackdrop(){
+  BGN.length = 0;
+  for (let i=0;i<7;i++){
+    const x0 = W*(0.04 + i*0.155) + rnd(-46, 46);
+    BGN.push({
+      x0, y0: rnd(-30, 40),
+      cx: x0 + rnd(-120, 120), cy: rnd(120, 260),
+      x1: x0 + rnd(-180, 180), y1: rnd(250, SCENE_H*0.82),
+      w: rnd(11, 22), br: rnd(15, 30),
+      a: rnd(0.13, 0.26),
+      warm: Math.random() < 0.40,
+    });
+  }
+}
+
+function backdrop(){
+  if (!BGN.length) makeBackdrop();
+  ctx.save();
+  if (HAS_FILTER) ctx.filter = 'blur(7px)';
+  for (const n of BGN){
+    const col = n.warm ? PAL.exc : PAL.inh;
+    ctx.strokeStyle = hexA(col, n.a*0.70);
+    ctx.lineWidth = n.w; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(n.x0, n.y0);
+    ctx.quadraticCurveTo(n.cx, n.cy, n.x1, n.y1);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(n.x1, n.y1, n.br, 0, 7);
+    ctx.fillStyle = hexA(col, n.a*0.55); ctx.fill();
+  }
+  ctx.filter = 'none';
+  ctx.restore();
+}
+
+/* ── Espinas de todo el tronco ─────────────────────────────────
+   No solo donde hay sinapsis. Una dendrita real está cubierta de
+   ellas, y sin esto el tubo se veía liso y muerto. */
+const SPINES = [];
+function makeSpines(busyU){
+  SPINES.length = 0;
+  for (let i=0;i<26;i++){
+    const u = 0.03 + (i/26)*0.94 + rnd(-0.012, 0.012);
+    if (busyU.some(b => Math.abs(b - u) < 0.055)) continue;
+    const p = DEND[Math.round(clamp(u,0,1)*(DEND.length-1))];
+    const side = Math.random() < 0.34 ? -1 : 1;
+    SPINES.push({
+      x: p.x + p.nx*p.th*side, y: p.y + p.ny*p.th*side,
+      nx: p.nx*side, ny: p.ny*side,
+      len:  side < 0 ? rnd(6, 11)  : rnd(12, 26),
+      head: side < 0 ? rnd(4, 6.5) : rnd(5, 8.5),
+      ph: rnd(0, 6.28),
+    });
+  }
+}
+
+function drawShaftSpines(t){
+  ctx.save();
+  for (const sp of SPINES){
+    const wob = Math.sin(t/1400 + sp.ph)*1.3;
+    const hx = sp.x + sp.nx*(sp.len + wob), hy = sp.y + sp.ny*(sp.len + wob);
+    ctx.beginPath();
+    ctx.moveTo(sp.x - sp.ny*5.5, sp.y + sp.nx*5.5);
+    ctx.quadraticCurveTo(hx - sp.ny*2.6, hy + sp.nx*2.6, hx, hy);
+    ctx.quadraticCurveTo(hx + sp.ny*2.6, hy - sp.nx*2.6, sp.x + sp.ny*5.5, sp.y - sp.nx*5.5);
+    ctx.closePath();
+    ctx.fillStyle = hexA('#1C2439', .95); ctx.fill();
+    ctx.strokeStyle = hexA(PAL.membrane, .40); ctx.lineWidth = 1.1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx, hy, sp.head, 0, 7);
+    const gh = ctx.createRadialGradient(hx - sp.head*.3, hy - sp.head*.35, sp.head*.12, hx, hy, sp.head);
+    gh.addColorStop(0, '#26314C'); gh.addColorStop(1, '#151C2E');
+    ctx.fillStyle = gh; ctx.fill();
+    ctx.strokeStyle = hexA(PAL.membrane, .55); ctx.lineWidth = 1.1; ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* Contorno de la dendrita a partir de la curva y su grosor. */
+function dendriteOutline(inset){
+  const k = inset || 0;
+  ctx.beginPath();
+  for (let i=0;i<DEND.length;i++){
+    const p = DEND[i], th = p.th - k;
+    const x = p.x + p.nx*th, y = p.y + p.ny*th;
+    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+  }
+  for (let i=DEND.length-1;i>=0;i--){
+    const p = DEND[i], th = p.th - k;
+    ctx.lineTo(p.x - p.nx*th, p.y - p.ny*th);
+  }
+  ctx.closePath();
+}
+
+function drawDendrite(t, vm){
+  // El interior tiñe según el voltaje: cálido si se despolariza,
+  // frío si se hiperpolariza. La dendrita ES el voltímetro.
+  const d = clamp((vm - REST)/12, -1, 1);
+  const warm = d > 0 ? d : 0, cool = d < 0 ? -d : 0;
+
+  ctx.save();
+  dendriteOutline();
+  const gd = ctx.createLinearGradient(0, DEND_Y-52, 0, DEND_Y+52);
+  gd.addColorStop(0.00, '#38486B');
+  gd.addColorStop(0.16, '#243050');
+  gd.addColorStop(0.46, PAL.cyto);
+  gd.addColorStop(0.80, '#0C1220');
+  gd.addColorStop(1.00, '#05080F');
+  ctx.fillStyle = gd; ctx.fill();
+
+  ctx.clip();
+  if (warm > 0.01){
+    const gw = ctx.createLinearGradient(0, DEND_Y-55, 0, DEND_Y+55);
+    gw.addColorStop(0, hexA(PAL.exc, .32*warm)); gw.addColorStop(1, hexA(PAL.excDeep, .10*warm));
+    ctx.fillStyle = gw; ctx.fillRect(0, DEND_Y-80, W, 160);
+  }
+  if (cool > 0.01){
+    const gc = ctx.createLinearGradient(0, DEND_Y-55, 0, DEND_Y+55);
+    gc.addColorStop(0, hexA(PAL.inh, .28*cool)); gc.addColorStop(1, hexA(PAL.inhDeep, .12*cool));
+    ctx.fillStyle = gc; ctx.fillRect(0, DEND_Y-80, W, 160);
+  }
+  // textura interna: hebras del citoesqueleto
+  ctx.globalAlpha = .055; ctx.strokeStyle = '#8FA0C0'; ctx.lineWidth = 1;
+  for (let k=-3;k<=3;k++){
+    ctx.beginPath();
+    DEND.forEach((p,i) => {
+      const x = p.x + p.nx*(k*11), y = p.y + p.ny*(k*11);
+      i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+    });
+    ctx.stroke();
+  }
+  // luz de rebote en el fondo del tubo, muy tenue
+  ctx.globalAlpha = .07; ctx.strokeStyle = '#6E82AE'; ctx.lineWidth = 9;
+  if (HAS_FILTER) ctx.filter = 'blur(8px)';
+  ctx.beginPath();
+  DEND.forEach((p,i) => {
+    const x = p.x - p.nx*(p.th*0.66), y = p.y - p.ny*(p.th*0.66);
+    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+  });
+  ctx.stroke(); ctx.filter = 'none';
+
+  // brillo especular: una franja difusa cerca del canto superior. Es
+  // lo que convierte la silueta plana en algo cilíndrico.
+  ctx.globalAlpha = .13; ctx.strokeStyle = '#D9E4FF'; ctx.lineWidth = 11;
+  if (HAS_FILTER) ctx.filter = 'blur(7px)';
+  ctx.beginPath();
+  DEND.forEach((p,i) => {
+    const x = p.x + p.nx*(p.th*0.54), y = p.y + p.ny*(p.th*0.54);
+    i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+  });
+  ctx.stroke();
+  ctx.filter = 'none';
+  ctx.globalAlpha = 1;
+  ctx.restore();
+
+  // membrana: borde superior con luz de canto, inferior en sombra
+  ctx.save();
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = hexA(PAL.membrane, .85);
+  ctx.beginPath();
+  DEND.forEach((p,i) => { const x=p.x+p.nx*p.th, y=p.y+p.ny*p.th; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  ctx.strokeStyle = hexA(PAL.membrane, .40);
+  ctx.beginPath();
+  DEND.forEach((p,i) => { const x=p.x-p.nx*p.th, y=p.y-p.ny*p.th; i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  // brillo de canto
+  ctx.strokeStyle = hexA('#CBD7EE', .30); ctx.lineWidth = 1;
+  ctx.beginPath();
+  DEND.forEach((p,i) => { const x=p.x+p.nx*(p.th-3), y=p.y+p.ny*(p.th-3); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSpine(s){
+  const {surf, nx, ny, stalk, head} = s;
+  const midx = surf.x + nx*stalk*0.55, midy = surf.y + ny*stalk*0.55;
+  const hc = s.headC;
+  const hx = surf.x + nx*(stalk+head*0.2), hy = surf.y + ny*(stalk+head*0.2);
+  ctx.save();
+  // cuello
+  ctx.beginPath();
+  ctx.moveTo(surf.x - ny*11, surf.y + nx*11);
+  ctx.quadraticCurveTo(midx - ny*6, midy + nx*6, hx - ny*head*0.9, hy + nx*head*0.9);
+  ctx.lineTo(hx + ny*head*0.9, hy - nx*head*0.9);
+  ctx.quadraticCurveTo(midx + ny*6, midy - nx*6, surf.x + ny*11, surf.y - nx*11);
+  ctx.closePath();
+  const gs = ctx.createLinearGradient(surf.x, surf.y, hx, hy);
+  gs.addColorStop(0, '#1B2338'); gs.addColorStop(1, '#232E49');
+  ctx.fillStyle = gs; ctx.fill();
+  ctx.strokeStyle = hexA(PAL.membrane,.7); ctx.lineWidth = 1.6; ctx.stroke();
+  // cabeza
+  ctx.beginPath(); ctx.arc(hc.x, hc.y, head, 0, 7);
+  const gh = ctx.createRadialGradient(hc.x-head*.35, hc.y-head*.4, head*.15, hc.x, hc.y, head);
+  gh.addColorStop(0, '#2C3A5C'); gh.addColorStop(1, '#182036');
+  ctx.fillStyle = gh; ctx.fill();
+  ctx.strokeStyle = hexA(PAL.membrane,.85); ctx.lineWidth = 1.7; ctx.stroke();
+  ctx.restore();
+}
+
+function drawBouton(s, t, act, g){
+  const {bout, r, nx, ny, type} = s;
+  const col = tint(type), col2 = tint2(type);
+
+  /* Axón que baja hasta el botón. Cada uno con su propio serpenteo y
+     con varicosidades: un axón real no es un tubo recto de grosor
+     constante, y cuatro tubos idénticos era lo que más delataba que
+     esto era un esquema y no un dibujo. */
+  ctx.save();
+  const ax0 = bout.x + s.axSway*1.7 + (s.spine ? -12 : -16);
+  const axPt = (u) => {
+    const q = 1 - u;
+    const c1x = bout.x + s.axSway*2.4, c1y = bout.y*0.30;
+    const c2x = bout.x - s.axSway*0.9, c2y = bout.y*0.72;
+    const ex = bout.x - nx*r*0.15,     ey = bout.y - ny*r*0.9;
+    return {
+      x: q*q*q*ax0 + 3*q*q*u*c1x + 3*q*u*u*c2x + u*u*u*ex,
+      y: q*q*q*(-24) + 3*q*q*u*c1y + 3*q*u*u*c2y + u*u*u*ey,
+    };
+  };
+  ctx.beginPath();
+  for (let i=0;i<=26;i++){ const p2 = axPt(i/26); i ? ctx.lineTo(p2.x,p2.y) : ctx.moveTo(p2.x,p2.y); }
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 15; ctx.strokeStyle = '#161E30'; ctx.stroke();
+  ctx.lineWidth = 12;
+  const ga = ctx.createLinearGradient(bout.x-30, 0, bout.x+30, bout.y);
+  ga.addColorStop(0, '#222D46'); ga.addColorStop(1, hexA(col, .13 + act*.25));
+  ctx.strokeStyle = ga; ctx.stroke();
+  // varicosidades
+  s.varic.forEach(v => {
+    const p2 = axPt(v.u);
+    ctx.beginPath(); ctx.ellipse(p2.x, p2.y, v.rx, v.ry, v.rot, 0, 7);
+    ctx.fillStyle = hexA('#212B43', .92); ctx.fill();
+    ctx.strokeStyle = hexA(col, .10 + act*.16); ctx.lineWidth = 1; ctx.stroke();
+  });
+  ctx.restore();
+
+  // cuerpo del botón, ligeramente achatado contra la hendidura
+  ctx.save();
+  ctx.translate(bout.x, bout.y);
+  ctx.rotate(Math.atan2(ny, nx) + Math.PI/2);
+  /* Contorno irregular en vez de una elipse perfecta: la silueta exacta
+     era lo que hacía que los cuatro botones parecieran clonados. */
+  ctx.beginPath();
+  for (let i=0;i<=42;i++){
+    const a2 = (i/42)*Math.PI*2;
+    const wob = 1 + s.lumps.reduce((acc,l) => acc + Math.sin(a2*l.k + l.ph)*l.amp, 0);
+    const xx = Math.cos(a2)*r*1.02*wob, yy = Math.sin(a2)*r*0.92*wob;
+    i ? ctx.lineTo(xx,yy) : ctx.moveTo(xx,yy);
+  }
+  ctx.closePath();
+  const gb = ctx.createRadialGradient(-r*.3, -r*.38, r*.12, 0, 0, r*1.1);
+  gb.addColorStop(0, '#2A3752'); gb.addColorStop(1, '#141C2E');
+  ctx.fillStyle = gb; ctx.fill();
+  ctx.strokeStyle = hexA(col, .28 + act*.55); ctx.lineWidth = 1.8 + act*1.6; ctx.stroke();
+  ctx.restore();
+
+  // vesículas dentro
+  s.ves.forEach((v,i) => {
+    const wob = Math.sin(t/700 + v.ph)*3;
+    const vx = bout.x + Math.cos(v.a)*(v.rad+wob);
+    const vy = bout.y + Math.sin(v.a)*(v.rad+wob);
+    ctx.beginPath(); ctx.arc(vx, vy, v.rr, 0, 7);
+    ctx.fillStyle = hexA(col, .17 + act*.30);
+    ctx.fill();
+    ctx.strokeStyle = hexA(col, .45 + act*.4); ctx.lineWidth = 1; ctx.stroke();
+    if (act > .25){
+      g.beginPath(); g.arc(vx, vy, v.rr*1.5, 0, 7);
+      g.fillStyle = hexA(col, .22*act); g.fill();
+    }
+  });
+
+  // mitocondria: el terminal es un sitio de mucho gasto y siempre lleva una
+  ctx.save();
+  ctx.translate(bout.x + nx*r*0.34 - ny*r*0.30, bout.y + ny*r*0.34 + nx*r*0.30);
+  ctx.rotate(Math.atan2(ny,nx) + 0.5);
+  ctx.beginPath(); ctx.ellipse(0, 0, r*0.40, r*0.21, 0, 0, 7);
+  const gmi = ctx.createLinearGradient(0, -r*0.21, 0, r*0.21);
+  gmi.addColorStop(0, hexA('#8C9CBE', .30)); gmi.addColorStop(1, hexA('#4E5C78', .18));
+  ctx.fillStyle = gmi; ctx.fill();
+  ctx.strokeStyle = hexA('#9EAECF', .45); ctx.lineWidth = 1; ctx.stroke();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = hexA('#9EAECF', .34); ctx.lineWidth = .9;
+  for (let cxx = -r*0.32; cxx <= r*0.32; cxx += r*0.13){
+    ctx.beginPath(); ctx.moveTo(cxx, -r*0.19);
+    ctx.quadraticCurveTo(cxx + r*0.06, 0, cxx, r*0.19); ctx.stroke();
+  }
+  ctx.restore(); ctx.restore();
+
+  // zona activa: la cara que mira a la hendidura, encendida al soltar
+  const azx = bout.x - nx*(r*0.90), azy = bout.y - ny*(r*0.90);
+  ctx.save();
+  ctx.translate(azx, azy); ctx.rotate(Math.atan2(ny, nx) + Math.PI/2);
+  ctx.beginPath(); ctx.roundRect(-r*0.55, -4, r*1.10, 7, 3.5);
+  ctx.fillStyle = hexA(col, .30 + act*.65); ctx.fill();
+  ctx.restore();
+  if (act > .04){
+    g.save(); g.translate(azx, azy); g.rotate(Math.atan2(ny,nx) + Math.PI/2);
+    g.beginPath(); g.roundRect(-r*0.6, -6, r*1.2, 11, 5);
+    g.fillStyle = hexA(col2, .55*act); g.fill();
+    g.restore();
+  }
+}
+
+function drawReceptors(s, t, g){
+  const {nx, ny, type} = s;
+  const col = tint(type), col2 = tint2(type);
+  for (const rec of s.recs){
+    const px = rec.x, py = rec.y;
+    const o = rec.open;
+    const gap = 1.8 + o*8.2;
+    ctx.save();
+    ctx.translate(px, py); ctx.rotate(Math.atan2(ny, nx) + Math.PI/2);
+    /* El receptor es una PROTEÍNA, no una sustancia, y va en acero.
+       Pintado del color de la sinapsis, en una excitatoria el receptor,
+       el neurotransmisor, los iones y el resplandor de la corriente eran
+       todos ámbar: las moléculas acopladas quedaban encima del receptor
+       sin distinguirse de él. Solo el borde se tiñe al abrirse, para que
+       se vea que ese canal concreto está activo. */
+    [-1,1].forEach(sd => {
+      ctx.beginPath(); ctx.roundRect(sd*gap/2 - (sd<0?6:0), -8, 6, 19, 2.6);
+      const gr = ctx.createLinearGradient(0,-8,0,9);
+      gr.addColorStop(0, hexA('#9AA7C2', .60 + o*.28));
+      gr.addColorStop(1, hexA('#5E6C8A', .48 + o*.30));
+      ctx.fillStyle = gr; ctx.fill();
+      ctx.strokeStyle = o > .1 ? hexA(col, .55 + o*.45) : hexA('#B3BFD6', .75);
+      ctx.lineWidth = 1.1 + o*0.7; ctx.stroke();
+    });
+    // El poro abierto se ve como lo que es: un hueco que atraviesa la
+    // membrana. Sin esta ranura, "abierto" y "cerrado" solo se
+    // diferenciaban en que las dos mitades se separaban un poco.
+    if (o > .12){
+      ctx.beginPath(); ctx.roundRect(-gap/2, -8, gap, 19, 1.6);
+      ctx.fillStyle = hexA('#04060B', .45 + o*.45); ctx.fill();
+    }
+    ctx.restore();
+    if (o > .05){
+      g.beginPath(); g.arc(px, py, 11, 0, 7);
+      g.fillStyle = hexA(col2, .13*o); g.fill();
+    }
+  }
+}
+
+/* ── El neurotransmisor no puede cruzar la membrana ─────────────
+   Aunque físicamente casi ninguna llegaba a colarse, basta una para
+   reforzar la lectura equivocada. Ahora es imposible por construcción. */
+function nearestDend(x, y){
+  const n = DEND.length;
+  const x0 = DEND[0].x, x1 = DEND[n-1].x;
+  let i = clamp(Math.round((x - x0)/((x1 - x0) || 1)*(n-1)), 0, n-1);
+  let best = DEND[i], bd = (x-best.x)*(x-best.x) + (y-best.y)*(y-best.y);
+  for (let k = Math.max(0,i-7); k <= Math.min(n-1,i+7); k++){
+    const q = DEND[k], d = (x-q.x)*(x-q.x) + (y-q.y)*(y-q.y);
+    if (d < bd){ bd = d; best = q; }
+  }
+  return best;
+}
+
+function keepOutsideMembrane(p){
+  const q = nearestDend(p.x, p.y);
+  const along = (p.x - q.x)*q.nx + (p.y - q.y)*q.ny;   // + = lado de fuera
+  const margin = q.th + 5;
+  if (along < margin){
+    p.x += q.nx*(margin - along);
+    p.y += q.ny*(margin - along);
+    const vn = p.vx*q.nx + p.vy*q.ny;
+    if (vn < 0){ p.vx -= vn*q.nx*1.5; p.vy -= vn*q.ny*1.5; }
+    p.vx *= 0.82; p.vy *= 0.82;
+  }
+}
+
+/* ── Molécula de neurotransmisor ───────────────────────────────
+   Hexágono mate, sin núcleo brillante. Antes era una esfera con
+   brillo, igual que un ion, y con el mismo color: en la sinapsis
+   inhibitoria se veían puntos cian arriba (GABA) y puntos cian abajo
+   (Cl⁻) y el ojo los unía en un solo chorro que atravesaba. Un ion
+   es una carga; esto es una molécula. Tienen que parecer distintos. */
+function drawNT(x, y, r, alpha, type, rot){
+  const col = ntCol(type), col2 = ntCol2(type);
+  ctx.save();
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.translate(x, y); ctx.rotate(rot || 0);
+  ctx.beginPath();
+  for (let i=0;i<6;i++){
+    const a = i*Math.PI/3;
+    const xx = Math.cos(a)*r, yy = Math.sin(a)*r*0.92;
+    i ? ctx.lineTo(xx,yy) : ctx.moveTo(xx,yy);
+  }
+  ctx.closePath();
+  const gm = ctx.createLinearGradient(-r, -r, r, r);
+  gm.addColorStop(0, hexA(col2, 1));
+  gm.addColorStop(1, hexA(col, .88));
+  ctx.fillStyle = gm; ctx.fill();
+  ctx.strokeStyle = hexA('#05070C', .70); ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.restore();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   IONES DEL LÍQUIDO EXTRACELULAR
+   El Na⁺ y el Cl⁻ ya están ahí fuera, flotando, antes de que ocurra
+   nada. El poro no los fabrica: los deja pasar. Antes nacían en la
+   boca del canal y eso daba a entender justo lo contrario.
+   Cuando un poro se abre, atrae a los que tiene cerca del tipo que
+   deja pasar, los cruza, y dentro se dispersan.
+   ═══════════════════════════════════════════════════════════════ */
+const amb = [];
+
+function makeAmbient(){
+  /* Repartidos por toda la escena casi nunca había uno al alcance de un
+     poro y la captura no llegaba a verse. Se concentran en la franja
+     extracelular pegada a la membrana, que es donde de verdad importan. */
+  const x = rnd(16, Math.max(20, W-16));
+  let y = rnd(34, SCENE_H*0.70);
+  if (DEND && DEND.length){
+    const q = dendAt(x);
+    y = q.y + q.ny*(q.th + rnd(11, 145));
+  }
+  return {
+    x, y,
+    vx: rnd(-.3,.3), vy: rnd(-.3,.3),
+    type: Math.random() < 0.58 ? 'na' : 'cl',
+    tr: null,        // tránsito guiado por el poro, si lo hay
+    settled: 0,      // instante en que terminó de entrar
+    trail: null, uu: 0,
+  };
+}
+
+function seedAmbient(){
+  amb.length = 0;
+  const n = clamp(Math.round(W/15), 38, 92);
+  for (let i=0;i<n;i++) amb.push(makeAmbient());
+}
+
+/* Fuera de los botones: un ion del espacio extracelular no puede estar
+   dentro del terminal que tiene enfrente. */
+function keepOutsideBoutons(a){
+  for (const s of SYN){
+    const dx = a.x - s.bout.x, dy = a.y - s.bout.y;
+    const d = Math.hypot(dx, dy) || 1, rr = s.r + 7;
+    if (d < rr){
+      a.x = s.bout.x + dx/d*rr; a.y = s.bout.y + dy/d*rr;
+      a.vx *= -0.5; a.vy *= -0.5;
+    }
+  }
+}
+
+/* ── El paso por el poro ────────────────────────────────────────
+   Antes cada ion perseguía el poro con una fuerza de atracción, así
+   que diez llegaban a la vez en línea recta desde todas direcciones:
+   un enjambre. Ahora cada poro admite uno cada cierto tiempo y ese
+   ion sigue un recorrido guiado en tres tramos — se alinea en la
+   boca frenando, cruza rápido y estrecho, y se abre dentro. Se lee
+   como un caudal en fila, que es lo que es. */
+function startTransit(a, s, rec, t){
+  const mouth = { x: rec.x + s.nx*17, y: rec.y + s.ny*17 };
+  const thru  = { x: rec.x - s.nx*13, y: rec.y - s.ny*13 };
+  const side  = rnd(-28, 28), depth = 44 + rnd(0, 30);
+  const deep  = { x: rec.x - s.nx*depth - s.ny*side,
+                  y: rec.y - s.ny*depth + s.nx*side };
+  const d0 = Math.hypot(a.x - mouth.x, a.y - mouth.y);
+  a.tr = { t0:t, dur: 420 + d0*3.4, p0:{x:a.x, y:a.y}, mouth, thru, deep };
+  a.trail = [];
+  a.vx = a.vy = 0;
+}
+
+function stepTransit(a, t){
+  const T = a.tr, u = (t - T.t0)/T.dur;
+  if (u >= 1){
+    a.tr = null; a.settled = t; a.trail = null;
+    a.x = T.deep.x; a.y = T.deep.y;
+    a.vx = rnd(-.30,.30); a.vy = rnd(.10,.42);
+    return;
+  }
+  let x, y;
+  if (u < 0.58){                       // se acerca a la boca, frenando
+    const q = ease(u/0.58);
+    x = lerp(T.p0.x, T.mouth.x, q);  y = lerp(T.p0.y, T.mouth.y, q);
+  } else if (u < 0.76){                // cruza: rápido, recto y estrecho
+    const q = (u - 0.58)/0.18;
+    x = lerp(T.mouth.x, T.thru.x, q); y = lerp(T.mouth.y, T.thru.y, q);
+  } else {                             // se abre dentro
+    const q = ease((u - 0.76)/0.24);
+    x = lerp(T.thru.x, T.deep.x, q);  y = lerp(T.thru.y, T.deep.y, q);
+  }
+  a.x = x; a.y = y; a.uu = u;
+  a.trail.push({x, y});
+  if (a.trail.length > 7) a.trail.shift();
+}
+
+function stepAmbient(t, dt){
+  const k = dt*0.06;
+
+  /* Cada poro abierto acepta un ion cada 130 ms, y elige el más cercano
+     de los que puede dejar pasar. De ahí sale la fila. */
+  for (const s of SYN){
+    const want = s.type === 'exc' ? 'na' : 'cl';
+    for (const rec of s.recs){
+      if (rec.open < 0.55 || t < (rec.busyUntil || 0)) continue;
+      let best = null, bd = 96*96;
+      for (const a of amb){
+        if (a.tr || a.settled || a.type !== want) continue;
+        const d = (a.x-rec.x)*(a.x-rec.x) + (a.y-rec.y)*(a.y-rec.y);
+        if (d < bd){ bd = d; best = a; }
+      }
+      if (best){ rec.busyUntil = t + 130; startTransit(best, s, rec, t); }
+    }
+  }
+
+  for (const a of amb){
+    if (a.tr){ stepTransit(a, t); continue; }
+
+    if (a.settled){                    // ya dentro: se dispersa y se recicla
+      a.x += a.vx*k; a.y += a.vy*k;
+      a.vx *= 0.985; a.vy *= 0.985;   // se difunde y se frena
+      if (t - a.settled > 850) Object.assign(a, makeAmbient());
+      continue;
+    }
+
+    a.vx += rnd(-.07,.07); a.vy += rnd(-.07,.07);
+    a.vx *= 0.965; a.vy *= 0.965;
+    a.x += a.vx*k; a.y += a.vy*k;
+    if (a.x < 14){ a.x = 14; a.vx = Math.abs(a.vx); }
+    if (a.x > W-14){ a.x = W-14; a.vx = -Math.abs(a.vx); }
+    if (a.y < 26){ a.y = 26; a.vy = Math.abs(a.vy); }
+    keepOutsideMembrane(a);
+    keepOutsideBoutons(a);
+  }
+}
+
+function drawAmbient(t, g){
+  for (const a of amb){
+    const col  = a.type === 'na' ? PAL.ionNa  : PAL.ionCl;
+    const col2 = a.type === 'na' ? PAL.ionNa2 : PAL.ionCl2;
+    const act  = !!a.tr || !!a.settled;
+
+    // estela del tramo de paso
+    if (a.tr && a.trail && a.trail.length > 1){
+      ctx.save(); ctx.lineCap = 'round';
+      for (let i=1;i<a.trail.length;i++){
+        const f = i/a.trail.length;
+        ctx.beginPath();
+        ctx.moveTo(a.trail[i-1].x, a.trail[i-1].y);
+        ctx.lineTo(a.trail[i].x,   a.trail[i].y);
+        ctx.strokeStyle = hexA(col, .30*f);
+        ctx.lineWidth = 6.5*f; ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // se estrecha justo al atravesar la garganta
+    let sc = 1;
+    if (a.tr && a.uu > 0.55 && a.uu < 0.80) sc = 0.54;
+    const r  = (act ? 7.4 : 5.4) * sc;
+    const fade = a.settled ? clamp(1 - (t - a.settled)/850, 0, 1) : 1;
+    const al = (act ? 1 : 0.52) * fade;
+
+    ctx.save();
+    ctx.globalAlpha = al;
+    const gi = ctx.createRadialGradient(a.x-r*.28, a.y-r*.32, r*.1, a.x, a.y, r);
+    gi.addColorStop(0, hexA(col2, 1)); gi.addColorStop(1, hexA(col, .9));
+    ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, 7); ctx.fillStyle = gi; ctx.fill();
+    ctx.strokeStyle = hexA('#05070C', .55); ctx.lineWidth = 1.1; ctx.stroke();
+    txt(ctx, a.type === 'na' ? 'Na⁺' : 'Cl⁻', a.x, a.y+.4,
+        hexA('#05070C', act ? .95 : .8), (act ? 7 : 5.6)*sc, 'center', 700);
+    ctx.restore();
+
+    if (act){
+      g.beginPath(); g.arc(a.x, a.y, 11, 0, 7);
+      g.fillStyle = hexA(col, .22*fade); g.fill();
+    }
+  }
+}
+
+function drawParticles(t, g){
+  for (const p of parts){
+    if (t < p.born) continue;
+    const age = t - p.born, k = 1 - age/p.life;
+    if (k <= 0) continue;
+    const col = tint(p.type);
+    // Una molécula acoplada está ahí: no se desvanece con la edad. Antes
+    // heredaba el desvanecimiento y a los 900 ms era casi invisible justo
+    // encima del receptor, que es donde hay que verla.
+    const a = p.docked ? 0.95 : Math.min(1, k*1.5);
+    // más menudas que el ion: es una molécula, no una carga
+    drawNT(p.x, p.y, p.docked ? p.r*0.72 : p.r*0.80, a, p.type, p.rot);
+    g.beginPath(); g.arc(p.x, p.y, p.r*(p.docked ? 1.6 : 2.6), 0, 7);
+    g.fillStyle = hexA(ntCol(p.type), (p.docked ? .16 : .22)*a); g.fill();
+  }
+}
+
+/* Onda de corriente que se aleja del punto de contacto hacia el soma. */
+function drawCurrentWaves(t, g){
+  for (const e of events){
+    const age = (t - e.t);
+    if (age < 0 || age > 620) continue;
+    const s = SYN[e.syn];
+    const k = 1 - age/620;
+    const reach = 40 + age*0.42;
+    const col = tint(e.type);
+    const p0 = dendAt(s.surf.x);
+    const gr = ctx.createRadialGradient(p0.x, p0.y, 4, p0.x, p0.y, reach);
+    gr.addColorStop(0, hexA(col, .30*k)); gr.addColorStop(1, hexA(col, 0));
+    ctx.save(); dendriteOutline(1); ctx.clip();
+    ctx.fillStyle = gr; ctx.fillRect(p0.x-reach, DEND_Y-90, reach*2, 180);
+    ctx.restore();
+    g.beginPath(); g.arc(p0.x, p0.y, reach*0.55, 0, 7);
+    g.fillStyle = hexA(col, .12*k); g.fill();
+  }
+}
+
+/* ── Rótulos ──────────────────────────────────────────────────
+   Se apoyan en una guía fina para no tener que pegarlos encima
+   de la figura, que es lo que ensucia este tipo de láminas. */
+function leader(x, y, tx, ty, col){
+  ctx.strokeStyle = hexA(col, .38); ctx.lineWidth = 1;
+  ctx.setLineDash([2,3]);
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(tx,ty); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fillStyle = hexA(col,.8); ctx.fill();
+}
+
+function annotate(t){
+  const s0 = SYN[0], s1 = SYN[1];
+  if (!s0 || !s1) return;
+
+  // botón excitatorio
+  leader(s0.bout.x - s0.r*0.7, s0.bout.y - s0.r*0.7, s0.bout.x - 96, 96, PAL.exc);
+  txt(ctx, 'BOTÓN SINÁPTICO', s0.bout.x - 96, 84, hexA(PAL.exc,.95), 10.5, 'center', 700);
+  txt(ctx, 'suelta glutamato',  s0.bout.x - 96, 99, hexA(PAL.ink2,.9), 10.5, 'center', 600);
+
+  // espina + receptores
+  leader(s0.post.x + 16, s0.post.y, s0.post.x + 104, s0.post.y - 44, PAL.exc);
+  txt(ctx, 'receptores AMPA',   s0.post.x + 104, s0.post.y - 56, hexA(PAL.exc,.95), 10.5, 'center', 700);
+  txt(ctx, 'sobre espina',      s0.post.x + 104, s0.post.y - 42, hexA(PAL.ink2,.85), 10, 'center', 600);
+
+  // botón inhibitorio
+  leader(s1.bout.x + s1.r*0.7, s1.bout.y - s1.r*0.6, s1.bout.x + 104, 128, PAL.inh);
+  txt(ctx, 'BOTÓN INHIBITORIO', s1.bout.x + 104, 116, hexA(PAL.inh,.95), 10.5, 'center', 700);
+  txt(ctx, 'suelta GABA',       s1.bout.x + 104, 131, hexA(PAL.ink2,.9), 10.5, 'center', 600);
+
+  // hendidura
+  const mx = (s1.bout.x - s1.nx*s1.r + s1.post.x)/2, my = (s1.bout.y - s1.ny*s1.r + s1.post.y)/2;
+  leader(mx, my, mx - 104, my - 6, PAL.ink3);
+  txt(ctx, 'hendidura sináptica', mx - 112, my - 6, hexA(PAL.ink2,.9), 10, 'right', 600);
+
+  // dendrita y sentido
+  txt(ctx, 'DENDRITA DE LA NEURONA QUE RECIBE', 30, DEND_Y + 86, hexA(PAL.ink3,.95), 10.5, 'left', 700);
+  const ax = W - 150;
+  ctx.strokeStyle = hexA(PAL.ink3,.7); ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(ax, DEND_Y + 62); ctx.lineTo(ax + 54, DEND_Y + 62); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(ax + 60, DEND_Y + 62); ctx.lineTo(ax + 50, DEND_Y + 58); ctx.lineTo(ax + 50, DEND_Y + 66);
+  ctx.closePath(); ctx.fillStyle = hexA(PAL.ink3,.9); ctx.fill();
+  txt(ctx, 'hacia el soma', ax + 30, DEND_Y + 48, hexA(PAL.ink3,.95), 10.5, 'center', 700);
+
+  // El malentendido más común de esta lámina, dicho sin rodeos.
+  const ny0 = DEND_Y + 106;
+  ctx.beginPath(); ctx.arc(34, ny0, 3.5, 0, 7);
+  ctx.fillStyle = hexA(PAL.ink2,.85); ctx.fill();
+  txt(ctx, 'el neurotransmisor no entra en la neurona: se acopla al receptor por fuera y este abre su poro',
+      48, ny0, hexA(PAL.ink2,.92), 10.5, 'left', 600);
+  txt(ctx, 'por ese poro pasan los iones — y son los iones, no el neurotransmisor, los que cambian el voltaje',
+      48, ny0+16, hexA(PAL.ink3,.92), 10.5, 'left', 600);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RECUADRO DE DETALLE
+   A la escala de la escena cada receptor mide seis píxeles: se ve QUE
+   se acopla algo, pero no cómo. Aquí va un solo receptor ampliado, con
+   el mismo estado que su gemelo de arriba, para que el mecanismo se
+   pueda leer de verdad: sitio de unión → poro → paso de iones.
+   ═══════════════════════════════════════════════════════════════ */
+const DETW = () => clamp(W*0.31, 300, 420);
+
+function detailPanel(){
+  return { x:26, y:SCENE_H + 22, w:DETW(), h:H - SCENE_H - 30 };
+}
+
+/* Bicapa de fosfolípidos de verdad: cabezas con volumen y colas que se
+   estrechan hacia el centro. A este aumento ya se puede dibujar. */
+function bilayerStrip(x0, x1, my0, my1, alpha){
+  const r = 4.6, step = 11.4, col = PAL.membrane, mid = (my0+my1)/2;
+  ctx.save();
+  ctx.globalAlpha = alpha == null ? 1 : alpha;
+  ctx.fillStyle = hexA(col, .05);
+  ctx.fillRect(x0, my0 + r, x1 - x0, (my1 - my0) - r*2);
+  ctx.lineCap = 'round'; ctx.strokeStyle = hexA(col, .34); ctx.lineWidth = 1.7;
+  for (let x = x0; x <= x1; x += step){
+    ctx.beginPath(); ctx.moveTo(x, my0 + r);
+    ctx.quadraticCurveTo(x + 1.7, mid - 4, x, mid - 1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, my1 - r);
+    ctx.quadraticCurveTo(x + 1.7, mid + 4, x, mid + 1); ctx.stroke();
+  }
+  for (let x = x0; x <= x1; x += step){
+    [my0 + r, my1 - r].forEach(yy => {
+      const gh = ctx.createRadialGradient(x - r*.36, yy - r*.42, r*.12, x, yy, r);
+      gh.addColorStop(0, hexA('#A9B6D0', .85)); gh.addColorStop(1, hexA(col, .45));
+      ctx.beginPath(); ctx.arc(x, yy, r, 0, 7); ctx.fillStyle = gh; ctx.fill();
+    });
+  }
+  ctx.restore();
+}
+
+function drawDetail(t, g){
+  const P = detailPanel();
+  const s = SYN[lastSynId] || SYN[0];
+  const rec = s.recs[2];
+  const open = rec.open, bound = rec.bound > 0 ? 1 : clamp(open*1.4, 0, 1);
+  const col = tint(s.type), col2 = tint2(s.type);
+
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(P.x, P.y, P.w, P.h, 12);
+  ctx.fillStyle = '#080C15'; ctx.fill();
+  ctx.strokeStyle = PAL.lineSoft; ctx.lineWidth = 1; ctx.stroke();
+  ctx.clip();
+
+  const cx = P.x + P.w*0.52;
+  const my0 = P.y + P.h*0.56, my1 = my0 + 30;
+  const capTop = my0 - 62;
+
+  txt(ctx, 'DETALLE · UN RECEPTOR', P.x + 14, P.y + 16, hexA(PAL.ink3,.95), 10, 'left', 700);
+  txt(ctx, s.type === 'exc' ? 'AMPA · glutamato' : 'GABA-A · GABA',
+      P.x + P.w - 14, P.y + 16, hexA(col,.95), 10, 'right', 700);
+
+  bilayerStrip(P.x + 8, P.x + P.w - 8, my0, my1, .9);
+  txt(ctx, 'FUERA · hendidura', P.x + 13, my0 - 13, hexA(PAL.ink3,.85), 9.5, 'left', 600);
+  txt(ctx, 'DENTRO de la neurona', P.x + 13, my1 + 15, hexA(PAL.ink3,.85), 9.5, 'left', 600);
+
+  // ── El canal, con sus tres tramos ────────────────────────────
+  //    Boca ancha por fuera, garganta estrecha dentro de la membrana y
+  //    un pie corto por dentro. Dibujado como dos lóbulos simétricos no
+  //    se entendía qué parte atravesaba la membrana ni por dónde pasaba
+  //    nada; con el embudo, el recorrido del ion se explica solo.
+  const pm = 1.6 + open*7.2;      // semiabertura en la membrana
+  const pt = 11  + open*7;        // semiabertura en la boca
+  const foot = my1 + 18;
+
+  const subunit = (dir) => {
+    const X = d => cx + dir*d;
+    ctx.beginPath();
+    ctx.moveTo(X(pt), capTop);
+    ctx.lineTo(X(46), capTop);
+    ctx.quadraticCurveTo(X(44), my0 - 18, X(31), my0);
+    ctx.lineTo(X(27), my1);
+    ctx.quadraticCurveTo(X(26), foot - 2, X(19), foot);
+    ctx.lineTo(X(pm + 7), foot);
+    ctx.lineTo(X(pm), my1);
+    ctx.lineTo(X(pm), my0);
+    ctx.closePath();                       // el cierre traza la pared del embudo
+    // acero, igual que los receptores de la escena: es una proteína
+    const gs = ctx.createLinearGradient(cx, capTop, cx, foot);
+    gs.addColorStop(0,   hexA('#A6B3CE', .78 + open*.16));
+    gs.addColorStop(.42, hexA('#7A88A6', .58 + open*.20));
+    gs.addColorStop(.62, hexA('#5E6C8A', .52 + open*.20));
+    gs.addColorStop(1,   hexA('#8794B1', .66 + open*.16));
+    ctx.fillStyle = gs; ctx.fill();
+    ctx.strokeStyle = open > .1 ? hexA(col, .55 + open*.45) : hexA('#B8C4DA', .85);
+    ctx.lineWidth = 1.4 + open*0.8; ctx.stroke();
+
+    // marca de dónde la proteína cruza la bicapa
+    ctx.beginPath();
+    ctx.moveTo(X(pm + 1), my0); ctx.lineTo(X(30), my0);
+    ctx.moveTo(X(pm + 1), my1); ctx.lineTo(X(27), my1);
+    ctx.strokeStyle = hexA('#04060B', .30); ctx.lineWidth = 1; ctx.stroke();
+  };
+  subunit(-1); subunit(1);
+
+  // el hueco del poro, oscuro y continuo de fuera a dentro
+  if (open > .05){
+    ctx.beginPath();
+    ctx.moveTo(cx - pt, capTop); ctx.lineTo(cx - pm, my0);
+    ctx.lineTo(cx - pm, my1);    ctx.lineTo(cx - pm - 7, foot);
+    ctx.lineTo(cx + pm + 7, foot); ctx.lineTo(cx + pm, my1);
+    ctx.lineTo(cx + pm, my0);    ctx.lineTo(cx + pt, capTop);
+    ctx.closePath();
+    ctx.fillStyle = hexA('#03050A', .50 + open*.34); ctx.fill();
+    g.beginPath(); g.roundRect(cx - pm - 4, my0 - 4, pm*2 + 8, (my1 - my0) + 8, 4);
+    g.fillStyle = hexA(col2, .34*open); g.fill();
+  }
+
+  // ── neurotransmisor acoplado, en su bolsillo y SIEMPRE por fuera ──
+  [-1, 1].forEach(dir => {
+    const bx = cx + dir*35, by = capTop + 21;
+    ctx.beginPath(); ctx.arc(bx, by, 9, 0, 7);
+    ctx.fillStyle = hexA('#03050A', .55); ctx.fill();
+    ctx.strokeStyle = hexA(col, .55); ctx.lineWidth = 1; ctx.stroke();
+    if (bound > .04){
+      // Núcleo casi blanco y anillo oscuro: la molécula es del mismo ámbar
+      // que el receptor y, sin este contraste, se fundía con él.
+      ctx.globalAlpha = bound;
+      // el mismo hexágono pálido que en la escena, no una esfera
+      drawNT(bx, by, 7.4, 1, s.type, 0.3);
+      ctx.globalAlpha = 1;
+      g.beginPath(); g.arc(bx, by, 15, 0, 7); g.fillStyle = hexA(col, .34*bound); g.fill();
+    }
+  });
+  if (bound > .3){
+    ctx.globalAlpha = bound;
+    // a la izquierda, junto a 'sitio de unión': a la derecha se apilaba
+    // con el rótulo del poro y encima caía sobre la propia subunidad
+    txt(ctx, s.type === 'exc' ? 'glutamato' : 'GABA',
+        P.x + 12, capTop + 22, hexA(ntCol2(s.type),.95), 9, 'left', 700);
+    ctx.globalAlpha = 1;
+  }
+
+  // ── iones: bajan por la boca, se estrechan al cruzar y se sueltan ──
+  if (open > .28){
+    const halfAt = (y) =>
+      y < capTop      ? 24 :
+      y < my0         ? lerp(pt, pm, (y - capTop)/(my0 - capTop)) :
+      y < my1         ? pm :
+                        lerp(pm, 20, clamp((y - my1)/42, 0, 1));
+    const ionN = 6;
+    for (let i=0;i<ionN;i++){
+      const q  = ((t/1250) + i/ionN) % 1;
+      const yy = lerp(capTop - 26, foot + 30, q);
+      const xx = cx + Math.sin(q*8 + i*1.7) * halfAt(yy) * 0.62;
+      const a  = clamp(Math.min(q*6, (1-q)*5), 0, 1) * open;
+      ctx.globalAlpha = a;
+      const ic = ionCol(s.type), ic2 = ionCol2(s.type);
+      const gi = ctx.createRadialGradient(xx-1.9, yy-2.2, .6, xx, yy, 6.6);
+      gi.addColorStop(0, hexA(ic2, 1)); gi.addColorStop(1, hexA(ic, .9));
+      ctx.beginPath(); ctx.arc(xx, yy, 6.6, 0, 7); ctx.fillStyle = gi; ctx.fill();
+      ctx.strokeStyle = hexA('#04060B', .5); ctx.lineWidth = 1.1; ctx.stroke();
+      ctx.globalAlpha = 1;
+      g.beginPath(); g.arc(xx, yy, 12, 0, 7); g.fillStyle = hexA(ic, .26*a); g.fill();
+    }
+    txt(ctx, (s.type === 'exc' ? 'Na⁺' : 'Cl⁻') + ' entrando', cx + 46, foot + 12,
+        hexA(ionCol(s.type),.95), 9.5, 'left', 700);
+  }
+
+  // ── rótulos del mecanismo ──
+  ctx.strokeStyle = hexA(PAL.ink3,.45); ctx.lineWidth = 1; ctx.setLineDash([2,3]);
+  // uno a cada lado: apilados a la derecha se montaban sobre la subunidad
+  // Anclados al borde del panel y no al receptor: con la ventana estrecha
+  // el panel encoge y los rótulos colgados del centro se salían por la
+  // izquierda ("tio de unión").
+  const lxR = cx + 54;
+  ctx.beginPath(); ctx.moveTo(cx - 44, capTop + 21); ctx.lineTo(P.x + 86, capTop + 8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx + pm + 2, (my0+my1)/2); ctx.lineTo(lxR - 6, my0 - 6); ctx.stroke();
+  ctx.setLineDash([]);
+  txt(ctx, 'sitio de unión', P.x + 12, capTop + 8, hexA(PAL.ink2,.95), 9.5, 'left', 600);
+  txt(ctx, open > .3 ? 'PORO ABIERTO' : 'poro cerrado', lxR, my0 - 6,
+      open > .3 ? hexA(col,.98) : hexA(PAL.ink3,.9), 9.5, 'left', 700);
+
+  ctx.restore();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REGISTRO DE VOLTAJE
+   ═══════════════════════════════════════════════════════════════ */
+const TRACE_MS = 3400;
+function drawTrace(t, vm){
+  const L = DETW() + 70, R = 26, T = SCENE_H + 56, B = 26;
+  const pw = W - L - R, ph = H - T - B;
+  const yOf = v => T + (VMAX - v)/(VMAX - VMIN)*ph;
+  const xOf = tt => L + (1 - (t - tt)/TRACE_MS)*pw;
+
+  // panel
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(L-14, T-34, pw+28, ph+52, 12);
+  ctx.fillStyle = '#080C15'; ctx.fill();
+  ctx.strokeStyle = PAL.lineSoft; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+
+  txt(ctx, 'VOLTAJE DE LA NEURONA QUE RECIBE', L-4, T-19, hexA(PAL.ink3,.95), 10.5, 'left', 700);
+  txt(ctx, 'los PEPS suman hacia arriba · los PIPS hacia abajo', L+286, T-19, hexA(PAL.ink3,.75), 10, 'left', 600);
+
+  /* Rejilla con jerarquía: finas cada 5 mV, marcadas cada 10. Todas
+     iguales, el ojo no encuentra dónde apoyarse para leer un valor. */
+  ctx.lineWidth = 1;
+  for (let v=VMIN; v<=VMAX; v+=5){
+    const y = Math.round(yOf(v))+.5;
+    ctx.strokeStyle = (v % 10 === 0) ? '#1B2436' : '#111726';
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W-R, y); ctx.stroke();
+  }
+  [-80,-70,-60,-55,-50,-40].forEach(v =>
+    txt(ctx, v+'', L-12, yOf(v), hexA(PAL.ink3,.9), 10, 'right', 600));
+  txt(ctx, 'mV', L-12, T-8, hexA(PAL.ink3,.9), 10, 'right', 700);
+
+  /* Escala de tiempo. Sin ella el eje horizontal no significaba nada:
+     se veía que algo subía y bajaba, pero no en cuánto tiempo. */
+  const barMs = 500, barPx = pw*(barMs/TRACE_MS);
+  const bx0 = L + 10, by = T + ph - 11;      // dentro del área, como en las figuras reales
+  ctx.strokeStyle = hexA(PAL.ink3,.8); ctx.lineWidth = 1.5; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.moveTo(bx0, by); ctx.lineTo(bx0 + barPx, by); ctx.stroke();
+  [bx0, bx0 + barPx].forEach(x => {
+    ctx.beginPath(); ctx.moveTo(x, by-4); ctx.lineTo(x, by+4); ctx.stroke();
+  });
+  txt(ctx, barMs + ' ms', bx0 + barPx + 9, by, hexA(PAL.ink3,.95), 9.5, 'left', 700);
+  txt(ctx, 'tiempo →', W - R - 4, by, hexA(PAL.ink3,.7), 9.5, 'right', 600);
+
+  // reposo y umbral
+  ctx.setLineDash([5,4]); ctx.lineWidth = 1.3;
+  ctx.strokeStyle = hexA(PAL.ink3,.8);
+  ctx.beginPath(); ctx.moveTo(L, yOf(REST)); ctx.lineTo(W-R, yOf(REST)); ctx.stroke();
+  ctx.strokeStyle = hexA(PAL.exc,.75);
+  ctx.beginPath(); ctx.moveTo(L, yOf(THRESH)); ctx.lineTo(W-R, yOf(THRESH)); ctx.stroke();
+  ctx.setLineDash([]);
+  // A la derecha los tapaba la cabeza del trazo, que es la zona viva.
+  txt(ctx, 'reposo −70', L+8, yOf(REST)+13, hexA(PAL.ink3,.95), 10, 'left', 700);
+  txt(ctx, 'umbral −55', L+8, yOf(THRESH)-11, hexA(PAL.exc,.95), 10, 'left', 700);
+
+  // marcas de cada llegada
+  // La marca vertical va siempre; el rótulo solo si hay sitio. En un tren
+  // rápido se superponían y se leía "PEPEPS".
+  let lastLabelX = -1e9;
+  for (const e of events){
+    if (e.t > t || t - e.t > TRACE_MS) continue;
+    const x = xOf(e.t), col = tint(e.type);
+    ctx.strokeStyle = hexA(col,.35); ctx.setLineDash([2,3]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T+ph); ctx.stroke(); ctx.setLineDash([]);
+    if (x - lastLabelX > 34){
+      txt(ctx, e.type === 'exc' ? 'PEPS' : 'PIPS', x, T-6, hexA(col,.95), 9.5, 'center', 700);
+      lastLabelX = x;
+    }
+  }
+
+  // ── Relleno de desviación respecto al reposo ──────────────────
+  //    Cálido por encima, frío por debajo. Es lo que hace que un PEPS y
+  //    un PIPS se distingan de un vistazo sin leer el eje.
+  ctx.save();
+  ctx.beginPath(); ctx.rect(L, T-6, pw, ph+12); ctx.clip();
+  const yRest = yOf(REST);
+  const band = (above) => {
+    ctx.beginPath();
+    let any = false;
+    for (const sp of trace){
+      if (t - sp.t > TRACE_MS) continue;
+      const x = xOf(sp.t);
+      const y = clamp(yOf(sp.v), T-8, T+ph+8);
+      any ? ctx.lineTo(x, y) : (ctx.moveTo(x, yRest), ctx.lineTo(x, y), any = true);
+    }
+    if (!any) return;
+    const lastX = xOf(trace[trace.length-1].t);
+    ctx.lineTo(lastX, yRest);
+    ctx.closePath();
+    ctx.save(); ctx.clip();
+    const gf = ctx.createLinearGradient(0, above ? yRest - ph*0.5 : yRest,
+                                        0, above ? yRest : yRest + ph*0.5);
+    const c = above ? PAL.exc : PAL.inh;
+    gf.addColorStop(above ? 0 : 1, hexA(c, .44));
+    gf.addColorStop(above ? 1 : 0, hexA(c, 0));
+    ctx.fillStyle = gf;
+    ctx.fillRect(L, above ? T-8 : yRest, pw, above ? yRest-(T-8) : (T+ph+8)-yRest);
+    ctx.restore();
+  };
+  band(true); band(false);
+  ctx.restore();
+
+  // trazo
+  ctx.save();
+  ctx.beginPath(); ctx.rect(L, T-6, pw, ph+12); ctx.clip();
+  ctx.beginPath();
+  let started = false;
+  for (const s of trace){
+    if (t - s.t > TRACE_MS) continue;
+    const x = xOf(s.t), y = clamp(yOf(s.v), T-8, T+ph+8);
+    started ? ctx.lineTo(x,y) : (ctx.moveTo(x,y), started = true);
+  }
+  const d = clamp((vm - REST)/12, -1, 1);
+  const lineCol = d >= 0 ? PAL.exc : PAL.inh;
+  ctx.strokeStyle = hexA(lineCol, .35); ctx.lineWidth = 6.5; ctx.lineJoin='round'; ctx.lineCap='round';
+  ctx.stroke();
+  ctx.strokeStyle = '#F3F7FF'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+
+  // cabeza del trazo
+  if (trace.length){
+    const y = clamp(yOf(vm), T-8, T+ph+8);
+    ctx.beginPath(); ctx.arc(W-R, y, 4, 0, 7);
+    ctx.fillStyle = '#FFFFFF'; ctx.fill();
+    ctx.beginPath(); ctx.arc(W-R, y, 10, 0, 7);
+    ctx.fillStyle = hexA(lineCol,.28); ctx.fill();
+    txt(ctx, vm.toFixed(1)+' mV', W-R-16, y-18, hexA(PAL.ink,.95), 11, 'right', 700);
+  }
+
+  // disparos
+  for (const s of spikes){
+    if (t - s.t > TRACE_MS) continue;
+    const x = xOf(s.t);
+    const k = clamp(1 - (t - s.t)/700, 0, 1);
+    ctx.save();
+    ctx.strokeStyle = hexA(PAL.exc, .9); ctx.lineWidth = 2.4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x, yOf(THRESH)); ctx.lineTo(x, T-30); ctx.stroke();
+    const gg = ctx.createRadialGradient(x, T-30, 2, x, T-30, 40);
+    gg.addColorStop(0, hexA(PAL.exc,.55*k+.2)); gg.addColorStop(1, hexA(PAL.exc,0));
+    ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, T-30, 40, 0, 7); ctx.fill();
+    txt(ctx, '¡DISPARA!', x, T-40, hexA(PAL.exc,.95), 11, 'center', 700);
+    ctx.restore();
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUCLE
+   ═══════════════════════════════════════════════════════════════ */
+let last = performance.now();
+let auto = false, nextAuto = 0;
+let lastSynId = 0;
+
+function loop(now){
+  fit();
+  if (layoutDirty){ buildLayout(); layoutDirty = false; }
+  const dt = Math.min(48, now - last); last = now;
+
+  if (auto && now > nextAuto){
+    fire(Math.random() < 0.62 ? 'exc' : 'inh');
+    nextAuto = now + rnd(260, 900);
+  }
+
+  const vm = vmAt(now);
+  if (vm >= THRESH && now - lastSpike > 420){
+    lastSpike = now; spikes.push({t:now});
+    if (spikes.length > 8) spikes.shift();
+  }
+  trace.push({t:now, v:vm});
+  while (trace.length && now - trace[0].t > TRACE_MS + 200) trace.shift();
+
+  stepParticles(now, dt);
+  stepReceptors(now, dt);
+  if (!amb.length) seedAmbient();
+  stepAmbient(now, dt);
+
+  // ── pintar ──
+  gctx.setTransform(DPR*GLOW_S,0,0,DPR*GLOW_S,0,0);
+  gctx.clearRect(0,0,W,H);
+  background(now);
+  backdrop();
+  drawCurrentWaves(now, gctx);
+  drawDendrite(now, vm);
+  drawShaftSpines(now);
+
+  drawAmbient(now, gctx);
+
+  SYN.forEach(s => {
+    const act = clamp(1 - (now - s.lastFire)/480, 0, 1);
+    if (s.spine) drawSpine(s);
+    drawReceptors(s, now, gctx);
+    drawBouton(s, now, act, gctx);
+  });
+
+  drawParticles(now, gctx);
+  annotate(now);
+
+  // bloom
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  if (HAS_FILTER){
+    ctx.filter = 'blur(3px)';  ctx.globalAlpha = .62; ctx.drawImage(gcv, 0, 0, W, H);
+    ctx.filter = 'blur(13px)'; ctx.globalAlpha = .42; ctx.drawImage(gcv, 0, 0, W, H);
+    ctx.filter = 'none';
+  } else {
+    ctx.globalAlpha = .55; ctx.drawImage(gcv, 0, 0, W, H);
+  }
+  ctx.restore();
+
+  drawDetail(now, gctx);
+  drawTrace(now, vm);
+  finish();
+  requestAnimationFrame(loop);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACABADO
+   Viñeta y un grano finísimo. Sin esto los degradados grandes sobre
+   fondo oscuro muestran bandas, y el conjunto se ve digital de más.
+   ═══════════════════════════════════════════════════════════════ */
+let grainTile = null;
+function makeGrain(){
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g2 = c.getContext('2d');
+  const im = g2.createImageData(128,128);
+  for (let i=0;i<im.data.length;i+=4){
+    const v = 118 + Math.random()*20;
+    im.data[i] = im.data[i+1] = im.data[i+2] = v;
+    im.data[i+3] = 15;
+  }
+  g2.putImageData(im,0,0);
+  grainTile = c;
+}
+
+function finish(){
+  const vg = ctx.createRadialGradient(W*0.5, H*0.42, Math.min(W,H)*0.30,
+                                      W*0.5, H*0.42, Math.max(W,H)*0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+
+  if (!grainTile) makeGrain();
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.fillStyle = ctx.createPattern(grainTile, 'repeat');
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONTROLES
+   ═══════════════════════════════════════════════════════════════ */
+$('bExc').addEventListener('click', () => fire('exc'));
+$('bInh').addEventListener('click', () => fire('inh'));
+$('bBoth').addEventListener('click', () => { fire('exc'); fire('inh'); });
+$('bTrain').addEventListener('click', () => {
+  for (let i=0;i<5;i++) setTimeout(() => fire('exc'), i*80);
+});
+$('bAuto').addEventListener('click', e => {
+  auto = !auto; nextAuto = 0;
+  e.currentTarget.setAttribute('aria-pressed', String(auto));
+  e.currentTarget.style.borderColor = auto ? PAL.ink3 : '';
+});
+$('bReset').addEventListener('click', reset);
+
+$('cv').addEventListener('click', ev => {
+  const r = ev.currentTarget.getBoundingClientRect();
+  const x = (ev.clientX - r.left) * (W / r.width);
+  const y = (ev.clientY - r.top)  * (H / r.height);
+  let hit = null, bd = 1e9;
+  SYN.forEach(s => {
+    const d = Math.hypot(x - s.bout.x, y - s.bout.y);
+    if (d < s.r*1.25 && d < bd){ bd = d; hit = s; }
+  });
+  if (hit) fire(hit.type, hit.id);
+});
+
+addEventListener('keydown', e => {
+  if (e.target.matches('input,textarea')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'e'){ fire('exc'); e.preventDefault(); }
+  else if (k === 'i'){ fire('inh'); e.preventDefault(); }
+  else if (k === 'a'){ fire('exc'); fire('inh'); e.preventDefault(); }
+  else if (k === 't'){ for (let i=0;i<5;i++) setTimeout(() => fire('exc'), i*80); e.preventDefault(); }
+});
+addEventListener('resize', () => { layoutDirty = true; });
+
+requestAnimationFrame(loop);
+</script>

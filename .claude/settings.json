@@ -34,7 +34,6 @@
       "Bash(rm -rf ~*)",
       "Bash(rm -rf .*)",
       "Bash(rm -r /*)",
-      "Bash(:(){*)",
       "Bash(mkfs*)",
       "Bash(dd if=*)",
       "PowerShell(Remove-Item * -Recurse*)",

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bases Neuronales del Comportamiento · Material interactivo</title>
+<meta name="description" content="Tres simuladores interactivos de neurofisiología: el potencial de acción, la sinapsis paso a paso y la suma de mensajes excitadores e inhibidores.">
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Portada. Fondo blanco y la misma paleta de iones que las dos
+   piezas claras, para que el conjunto se lea como un solo
+   material. Cero dependencias externas, igual que las piezas:
+   se abre desde el disco o desde la web sin diferencia.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  color-scheme:light;
+  --bg:#FFFFFF;
+  --surface:#FFFFFF;
+  --track:#EDF0F5;
+  --line:#D5DAE3;
+  --line-soft:#E6EAF0;
+  --ink:#141821;
+  --ink-2:#4A5364;
+  --ink-3:#78829A;
+
+  --na:#D9542A;  --na-soft:#FCEDE6;
+  --k:#6A4FC4;   --k-soft:#EFEBFB;
+  --cl:#1F7A64;  --cl-soft:#E4F3EE;
+  --ca:#C0335C;  --ca-soft:#FBE9EF;
+  --nt:#1B7FA8;  --nt-soft:#E5F1F7;
+
+  --mono:"Cascadia Mono","Cascadia Code",ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --shadow:0 1px 2px rgba(20,24,33,.05), 0 8px 22px -12px rgba(20,24,33,.18);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--sans);font-size:15.5px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px 72px}
+h1,h2,h3{margin:0;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.lab{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:600;
+}
+
+/* ── Cabecera ──────────────────────────────────────────────── */
+.top{border-bottom:1px solid var(--line);background:var(--surface)}
+.top-in{
+  max-width:1080px;margin:0 auto;padding:16px 22px;
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+}
+.top h1{font-size:19px}
+.top .sub{font-size:13px;color:var(--ink-3);margin-right:auto}
+
+/* ── Entradilla ────────────────────────────────────────────── */
+.hero{padding:46px 0 8px;max-width:66ch}
+.hero h2{font-size:32px;line-height:1.18;margin-top:10px}
+.hero p{color:var(--ink-2);font-size:16.5px;margin:16px 0 0}
+
+/* ── Fichas de las piezas ──────────────────────────────────── */
+.pieces{display:grid;gap:16px;margin-top:38px}
+.piece{
+  display:grid;grid-template-columns:200px minmax(0,1fr);gap:22px;align-items:start;
+  border:1px solid var(--line);border-radius:14px;background:var(--surface);
+  box-shadow:var(--shadow);padding:20px 22px;text-decoration:none;color:inherit;
+  border-left:3px solid var(--accent);
+  transition:transform .14s,box-shadow .14s,border-color .14s;
+}
+.piece:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,24,33,.06),0 16px 34px -16px rgba(20,24,33,.28)}
+.piece:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:720px){ .piece{grid-template-columns:minmax(0,1fr)} }
+.piece figure{margin:0;border:1px solid var(--line-soft);border-radius:9px;background:var(--fig,#FBFCFE);overflow:hidden}
+.piece svg{display:block;width:100%;height:auto}
+.piece .n{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);font-weight:600}
+.piece h3{font-size:19px;margin:4px 0 0}
+.piece .what{font-family:var(--mono);font-size:11.5px;color:var(--accent);margin-top:6px}
+.piece p{color:var(--ink-2);font-size:14.5px;margin:11px 0 0}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.tags span{
+  font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:999px;
+  background:var(--track);color:var(--ink-2);
+}
+.go{
+  display:inline-flex;align-items:center;gap:7px;margin-top:14px;
+  font-size:13.5px;font-weight:600;color:var(--accent);
+}
+.piece:hover .go span{transform:translateX(3px)}
+.go span{transition:transform .14s}
+
+/* ── Cómo usarlo ───────────────────────────────────────────── */
+.how{
+  margin-top:38px;padding-top:28px;border-top:1px solid var(--line);
+  display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));
+}
+@media (max-width:760px){ .how{grid-template-columns:minmax(0,1fr)} }
+.how div h4{margin:7px 0 0;font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+.how div p{margin:6px 0 0;color:var(--ink-2);font-size:14px}
+footer{
+  margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:12.5px;color:var(--ink-3);max-width:78ch;
+}
+footer a{color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important} }
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <h1>Bases Neuronales del Comportamiento</h1>
+    <span class="sub">Material interactivo del curso</span>
+    <span class="lab">3 piezas</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <span class="lab">Neurofisiología, para tocarla</span>
+    <h2>Del gradiente de iones a la decisión de disparar</h2>
+    <p>
+      Tres simuladores que se abren en el navegador y se manipulan con el ratón. Cada uno explica un tramo
+      del mismo recorrido — cómo una membrana genera electricidad, cómo esa electricidad se convierte en un
+      mensaje químico, y cómo miles de mensajes se suman en una sola respuesta. Al final de cada pieza hay una
+      sección de <strong>fundamento teórico</strong> con el texto de estudio.
+    </p>
+  </section>
+
+  <div class="pieces">
+
+    <a class="piece" style="--accent:var(--na);--fig:#FEFAF8" href="Laboratorio%20del%20Axon.html">
+      <figure aria-hidden="true">
+        <svg viewBox="0 0 200 116" role="img">
+          <g stroke="#E6EAF1" stroke-width="1">
+            <path d="M0 29h200M0 58h200M0 87h200"/>
+          </g>
+          <path d="M0 87 L46 87 L54 84 L62 66 L70 20 L78 12 L86 30 L94 74 L102 99 L112 95 L126 89 L200 87"
+                fill="none" stroke="#D9542A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="70" cy="20" r="3.2" fill="#D9542A"/>
+          <path d="M0 78h200" stroke="#6A4FC4" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/>
+        </svg>
+      </figure>
+      <div>
+        <span class="n">Pieza 01</span>
+        <h3>Laboratorio del Axón</h3>
+        <div class="what">potencial de acción · modelo de Hodgkin-Huxley</div>
+        <p>
+          Un osciloscopio, un axón con mielina y cuatro concentraciones iónicas que puedes mover con el ratón.
+          Los potenciales de equilibrio se recalculan con la ecuación de Nernst mientras arrastras, así que se
+          ve en directo qué le hace al umbral quitar calcio o subir el potasio de fuera. Debajo, las tres
+          compuertas <i>m</i>, <i>h</i> y <i>n</i> abriéndose y cerrándose fotograma a fotograma.
+        </p>
+        <div class="tags"><span>reposo y umbral</span><span>todo o nada</span><span>mielina</span><span>refractario</span></div>
+        <div class="go">Abrir el laboratorio <span>→</span></div>
+      </div>
+    </a>
+
+    <a class="piece" style="--accent:var(--nt);--fig:#F8FCFE" href="La%20Sinapsis%20Paso%20a%20Paso.html">
+      <figure aria-hidden="true">
+        <svg viewBox="0 0 200 116" role="img">
+          <path d="M20 58h161" stroke="#C6CEDB" stroke-width="1.6"/>
+          <g>
+            <circle cx="20"  cy="58" r="6.5" fill="#D9542A"/>
+            <circle cx="43"  cy="58" r="6.5" fill="#D9542A"/>
+            <circle cx="66"  cy="58" r="6.5" fill="#C0335C"/>
+            <circle cx="89"  cy="58" r="6.5" fill="#1B7FA8"/>
+            <circle cx="112" cy="58" r="6.5" fill="#1B7FA8"/>
+            <circle cx="135" cy="58" r="6.5" fill="#1B7FA8"/>
+            <circle cx="158" cy="58" r="6.5" fill="#6A4FC4"/>
+            <circle cx="181" cy="58" r="6.5" fill="#6A4FC4"/>
+          </g>
+          <g fill="#78829A" font-family="monospace" font-size="8" text-anchor="middle">
+            <text x="31" y="30">eléctrico</text>
+            <text x="100" y="30">químico</text>
+            <text x="170" y="30">eléctrico</text>
+          </g>
+          <g stroke="#D5DAE3" stroke-width="1">
+            <path d="M55 22v14M147 22v14"/>
+          </g>
+          <rect x="12"  y="82" width="43" height="4" rx="2" fill="#D9542A" opacity=".35"/>
+          <rect x="61"  y="82" width="80" height="4" rx="2" fill="#1B7FA8" opacity=".35"/>
+          <rect x="147" y="82" width="41" height="4" rx="2" fill="#6A4FC4" opacity=".35"/>
+        </svg>
+      </figure>
+      <div>
+        <span class="n">Pieza 02</span>
+        <h3>La Sinapsis Paso a Paso</h3>
+        <div class="what">ocho etapas · tres actos · narrado</div>
+        <p>
+          El recorrido completo de un mensaje entre dos neuronas, partido en ocho etapas que avanzan solas o a
+          tu ritmo. Un mapa localizador va recuadrando qué trozo del circuito se está ampliando en cada momento,
+          para que nunca se pierda de vista dónde ocurre lo que se está viendo. Es la pieza por la que conviene
+          empezar si el tema es nuevo.
+        </p>
+        <div class="tags"><span>vesículas</span><span>calcio</span><span>hendidura</span><span>receptores</span></div>
+        <div class="go">Ver la secuencia <span>→</span></div>
+      </div>
+    </a>
+
+    <a class="piece" style="--accent:var(--ca);--fig:#0B0F1A" href="La%20Sinapsis%20en%20Acci%C3%B3n.html">
+      <figure aria-hidden="true">
+        <svg viewBox="0 0 200 116" role="img">
+          <path d="M0 66h200" stroke="#1E2637" stroke-width="1"/>
+          <path d="M0 66 L38 66 Q44 66 48 48 Q54 26 62 34 Q70 42 78 60 Q84 66 96 66 L200 66"
+                fill="none" stroke="#FFA24B" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M0 66 L108 66 Q114 66 118 82 Q124 100 132 92 Q140 84 148 70 Q152 66 162 66 L200 66"
+                fill="none" stroke="#45C8F0" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="62" cy="34" r="3" fill="#FFA24B"/>
+          <circle cx="132" cy="92" r="3" fill="#45C8F0"/>
+          <g font-family="monospace" font-size="9">
+            <text x="52" y="22" fill="#FFC98A">PEPS</text>
+            <text x="120" y="112" fill="#9BE2FA">PIPS</text>
+          </g>
+        </svg>
+      </figure>
+      <div>
+        <span class="n">Pieza 03</span>
+        <h3>La Sinapsis en Acción</h3>
+        <div class="what">PEPS y PIPS · suma temporal y espacial</div>
+        <p>
+          Botones sinápticos excitadores e inhibidores sobre la misma dendrita, disparando cuando tú quieras.
+          El glutamato abre el poro y entra sodio; el GABA abre el suyo y entra cloro; el registro de voltaje de
+          abajo lleva la cuenta. Un panel de detalle amplía un receptor para ver que el neurotransmisor se queda
+          fuera y lo que cruza son los iones.
+        </p>
+        <div class="tags"><span>glutamato · AMPA</span><span>GABA<sub>A</sub></span><span>suma</span><span>equilibrio E/I</span></div>
+        <div class="go">Entrar en la escena <span>→</span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <section class="how">
+    <div>
+      <span class="lab">Orden sugerido</span>
+      <h4>02 → 01 → 03</h4>
+      <p>Empieza por <em>Paso a Paso</em> para tener el mapa completo, sigue con el <em>Laboratorio</em> para
+      entender de dónde sale el voltaje, y cierra con <em>En Acción</em>, que junta las dos cosas.</p>
+    </div>
+    <div>
+      <span class="lab">Sin conexión</span>
+      <h4>Funcionan descargadas</h4>
+      <p>Cada archivo es autónomo: no carga nada de fuera. Guárdalo y se abre igual con el portátil sin
+      internet, que es como suele estar el aula.</p>
+    </div>
+    <div>
+      <span class="lab">Para estudiar</span>
+      <h4>La teoría, al final</h4>
+      <p>Cada pieza cierra con una sección de fundamento teórico en siete bloques, escrita para leerse después
+      de haber trasteado con el simulador.</p>
+    </div>
+  </section>
+
+  <footer>
+    Las proporciones de los dibujos están exageradas y los tiempos van a cámara lenta: lo que se conserva es el
+    orden de los hechos y qué causa qué. Hecho para el curso de Bases Neuronales del Comportamiento.
+    El código está en <a href="https://github.com/ntopazb-design/bases-neuronales-del-comportamiento">GitHub</a>.
+  </footer>
+
+</div>
+</html>

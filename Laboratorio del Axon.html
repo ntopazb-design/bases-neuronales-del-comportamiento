@@ -267,6 +267,44 @@ footer{
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01ms !important;animation-duration:.01ms !important}
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   FUNDAMENTO TEÓRICO — el texto de estudio que acompaña al
+   simulador. Va al final a propósito: primero se toca, después
+   se lee. Ancho limitado a ~1060 px porque son párrafos, no
+   controles, y a 1300 px de ancho no se leen.
+   ═══════════════════════════════════════════════════════════════ */
+.theory{max-width:1060px;margin:44px auto 0;padding-top:30px;border-top:1px solid var(--line)}
+.theory-head{max-width:70ch}
+.theory-head h2{font-size:24px;margin-top:8px}
+.theory-head .lede{margin:12px 0 0;color:var(--ink-2);font-size:15.5px;line-height:1.62}
+.th-grid{display:grid;gap:14px;margin-top:26px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:840px){ .th-grid{grid-template-columns:minmax(0,1fr)} }
+.th{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);padding:17px 19px 18px;
+}
+.th h3{font-size:15.5px;margin-bottom:10px}
+.th h3 i{
+  font-family:var(--mono);font-style:normal;font-weight:600;font-size:11px;
+  letter-spacing:.1em;color:var(--ink-3);margin-right:9px;
+}
+.th p{margin:0 0 11px;color:var(--ink-2);font-size:14.5px;line-height:1.62}
+.th p:last-child{margin-bottom:0}
+.th strong{color:var(--ink);font-weight:600}
+.th em{color:var(--ink);font-style:italic}
+.th .t{font-family:var(--mono);font-size:12.5px;background:var(--track);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.th.wide{grid-column:1/-1;border-left:3px solid var(--accent)}
+.th.wide h3{color:var(--accent)}
+.theory a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--line)}
+.theory a:hover{text-decoration-color:currentColor}
+.toteoria{
+  font-size:12.5px;color:var(--ink-3);text-decoration:none;white-space:nowrap;
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+  transition:color .14s,border-color .14s;
+}
+.toteoria:hover{color:var(--ink);border-color:var(--ink-3)}
+@media print{ .theory{break-before:page} }
 </style>
 
 <header class="topbar">
@@ -274,6 +312,7 @@ footer{
     <div class="brand">
       <h1>Laboratorio del Axón</h1>
       <span class="sub">Potencial de acción, iones y sinapsis</span>
+      <a class="toteoria" href="#teoria">Fundamento teórico ↓</a>
     </div>
     <div class="live">
       <div class="cell"><span class="lab">Vm soma</span><b id="rV" style="color:var(--na)">−73.1 mV</b></div>
@@ -516,6 +555,131 @@ footer{
       </div>
     </section>
   </div>
+
+  <!-- ───────── Fundamento teórico ───────── -->
+  <section class="theory" id="teoria" style="--accent:var(--na)" aria-labelledby="h-teoria">
+    <div class="theory-head">
+      <span class="lab">Fundamento teórico</span>
+      <h2 id="h-teoria">El potencial de acción, en palabras</h2>
+      <p class="lede">
+        El laboratorio de arriba deja tocar las concentraciones y ver qué ocurre. Lo que sigue es el porqué:
+        siete ideas que explican cómo un trozo de membrana grasa acaba generando electricidad, por qué esa
+        electricidad viaja sin apagarse, y qué tiene todo esto que ver con la conducta.
+      </p>
+    </div>
+
+    <div class="th-grid">
+      <article class="th">
+        <h3><i>01</i>La membrana en reposo no está apagada</h3>
+        <p>Una neurona en reposo mantiene su interior unos setenta milivoltios más negativo que el exterior.
+        Esa diferencia ni aparece sola ni se conserva gratis: es el resultado de dos cosas que trabajan a la vez.</p>
+        <p>La primera es un <strong>reparto desigual de iones</strong>. Dentro hay mucho potasio; fuera, mucho
+        sodio y mucho cloro. Ese desequilibrio se filtra continuamente, y quien lo repone es la
+        <strong>bomba de sodio-potasio</strong>, una proteína que saca sodio y mete potasio gastando ATP sin
+        descanso. Una parte enorme de la energía que consume el cerebro se va exactamente en esto.</p>
+        <p>La segunda es que la membrana <strong>no trata a todos los iones igual</strong>. Está sembrada de
+        canales de fuga que, en reposo, son sobre todo de potasio. Es una barrera selectiva, y de esa
+        selectividad sale el voltaje.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>02</i>Cada ion tiene su propio voltaje de equilibrio</h3>
+        <p>Imagina que solo existiera el potasio. Hay mucho dentro y poco fuera, así que tiende a salir. Pero
+        cada ion que sale se lleva una carga positiva y deja el interior un poco más negativo, y esa
+        negatividad tira de él hacia dentro. Llega un punto en que las dos fuerzas —la de concentración y la
+        eléctrica— se equilibran y el flujo neto se detiene. El voltaje en el que ocurre ese empate es el
+        <strong>potencial de equilibrio</strong> de ese ion.</p>
+        <p>Cada ion tiene el suyo, y depende solo de cómo esté repartido a los dos lados: el del potasio es
+        muy negativo, alrededor de <span class="t">−90 mV</span>; el del sodio, muy positivo, cerca de
+        <span class="t">+60 mV</span>. Por eso, al mover una concentración en el simulador, su línea de
+        equilibrio se desplaza.</p>
+        <p>El potencial de reposo real es un compromiso entre todos ellos, pero no un promedio a partes
+        iguales: <strong>pesa más el ion que mejor pasa</strong>. Como en reposo manda el potasio, el reposo se
+        parece al equilibrio del potasio. Y ahí está la clave de todo lo demás: si algo cambia de golpe qué ion
+        pasa mejor, el voltaje corre hacia el equilibrio de <em>ese</em> ion.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>03</i>El umbral y la regla del todo o nada</h3>
+        <p>Un empujón pequeño despolariza la membrana y se apaga solo: la corriente se dispersa y el potasio
+        devuelve el voltaje a su sitio. Pero si el empujón alcanza cierto valor —el <strong>umbral</strong>—
+        ocurre algo cualitativamente distinto. Se abren canales de sodio dependientes de voltaje; entra sodio;
+        esa entrada despolariza más; y esa despolarización abre más canales de sodio. Es un bucle que se
+        alimenta a sí mismo, y una vez arranca ya no admite marcha atrás.</p>
+        <p>De ahí sale la propiedad más citada del potencial de acción: es de <strong>todo o nada</strong>. Un
+        estímulo el doble de fuerte no produce una espiga el doble de grande; produce la misma espiga. Sube la
+        intensidad en el simulador y compruébalo.</p>
+        <p>Lo cual plantea la pregunta que el curso responde una y otra vez: si todas las espigas son iguales,
+        ¿cómo distingue el sistema nervioso un roce de un pellizco? No por el tamaño, sino por el
+        <strong>ritmo</strong> — cuántas espigas por segundo, y cuántas neuronas las emiten a la vez.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>04</i>Tres compuertas y un reloj</h3>
+        <p>Que la espiga se apague sola es tan importante como que arranque, y de eso se ocupan tres compuertas
+        con velocidades distintas.</p>
+        <p><span class="t">m</span> abre el canal de sodio y es rapidísima: responde a la despolarización casi
+        al instante. <span class="t">h</span> cierra ese mismo canal, pero llega con retraso. Y
+        <span class="t">n</span> abre los canales de potasio, también tarde.</p>
+        <p>El resultado es una secuencia inevitable. Primero manda <span class="t">m</span>: entra sodio y el
+        voltaje sube hacia el equilibrio del sodio. Después <span class="t">h</span> ahoga la entrada justo
+        cuando <span class="t">n</span> abre la salida de potasio: el voltaje se desploma. Y como
+        <span class="t">n</span> tarda en cerrarse, el potasio sigue saliendo un rato de más y la membrana
+        queda todavía más negativa que en reposo — la <strong>hiperpolarización posterior</strong>.</p>
+        <p>Mientras <span class="t">h</span> sigue cerrada no hay manera de disparar otra espiga: es el
+        <strong>periodo refractario</strong>. Tiene dos consecuencias grandes. Una, que el potencial de acción
+        solo puede avanzar hacia delante, porque el trozo que acaba de dispararse está momentáneamente sordo.
+        Dos, que existe un techo de frecuencia: ninguna neurona puede disparar infinitamente rápido.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>05</i>Por qué la mielina multiplica la velocidad</h3>
+        <p>El potencial de acción no viaja como el agua por una tubería. Lo que hay es una reacción en cadena:
+        el sodio que entra en un punto despolariza el trozo de membrana contiguo, ese trozo alcanza su umbral y
+        dispara su propia espiga, que despolariza al siguiente. Cada punto <strong>regenera</strong> la señal, y
+        por eso no se debilita por lejos que vaya.</p>
+        <p>Regenerar cuesta tiempo. La <strong>mielina</strong> —capas de membrana enrolladas por células
+        gliales— resuelve el problema aislando el axón en tramos largos y dejando canales solo en los
+        <strong>nodos de Ranvier</strong>. La corriente recorre el tramo aislado de forma pasiva, casi
+        instantánea, y la espiga solo se rehace en cada nodo. La señal parece saltar de nodo en nodo:
+        <strong>conducción saltatoria</strong>. Apaga la mielina en el simulador y verás lo que se pierde.</p>
+        <p>Es además un ahorro, porque hay que bombear de vuelta muchísimos menos iones. Y explica por qué la
+        desmielinización —la esclerosis múltiple, por ejemplo— produce déficits tan variados: no destruye las
+        neuronas, pero les estropea los tiempos.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>06</i>El calcio hace dos trabajos distintos</h3>
+        <p>El calcio aparece dos veces en esta pieza, y conviene no confundir sus papeles.</p>
+        <p><strong>Fuera del axón</strong>, se adhiere a la superficie de la membrana y apantalla su carga: en
+        la práctica, mueve el umbral. Con poco calcio en sangre el umbral baja, las neuronas se vuelven
+        hiperexcitables y aparecen calambres y espasmos — la tetania hipocalcémica. Baja el calcio externo en
+        el simulador y observa cómo el axón acaba disparando casi solo.</p>
+        <p><strong>Dentro del terminal</strong>, hace algo completamente distinto: es la señal que ordena
+        liberar neurotransmisor. Su concentración interna es tan baja que cualquier entrada se nota, y la
+        liberación depende de ella de forma muy empinada, porque hacen falta varios iones de calcio a la vez
+        sobre la maquinaria de la vesícula. Por eso una entrada pequeña de calcio casi no libera nada, y una un
+        poco mayor lo libera casi todo.</p>
+      </article>
+
+      <article class="th wide">
+        <h3><i>07</i>De la espiga al comportamiento</h3>
+        <p>Todo lo anterior es química de membrana, pero es el vocabulario con el que trabaja el resto del curso.</p>
+        <p>Como todas las espigas son iguales, la información viaja en su <strong>frecuencia</strong> y en su
+        <strong>coincidencia</strong> entre neuronas. La intensidad de un estímulo es una tasa de disparo; el
+        momento en que ocurre algo es el instante de una espiga; y lo que llamamos «una decisión» empieza siendo
+        la comparación entre un voltaje y un umbral en el cono axónico.</p>
+        <p>Es también donde actúan muchos fármacos y venenos. Los anestésicos locales como la lidocaína bloquean
+        canales de sodio dependientes de voltaje: el dolor no llega, no porque adormezcan el cerebro, sino
+        porque cortan la conducción en el nervio. La tetrodotoxina del pez globo hace lo mismo, pero sin soltar
+        después el canal.</p>
+        <p>El paso siguiente es lo que ocurre cuando la espiga llega al final del axón y tiene que cruzar a la
+        neurona de al lado. Ese salto es el tema de
+        <a href="La%20Sinapsis%20Paso%20a%20Paso.html">La Sinapsis Paso a Paso</a> y de
+        <a href="La%20Sinapsis%20en%20Acci%C3%B3n.html">La Sinapsis en Acción</a>.</p>
+      </article>
+    </div>
+  </section>
 
   <footer>
     Modelo reducido de Hodgkin y Huxley con tres compuertas (<i>m</i>, <i>h</i>, <i>n</i>). Los potenciales de

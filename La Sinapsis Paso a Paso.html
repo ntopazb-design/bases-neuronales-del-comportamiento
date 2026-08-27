@@ -21,6 +21,10 @@
   --k:#6A4FC4;   --k-soft:#EFEBFB;
   --cl:#1F7A64;  --cl-soft:#E4F3EE;
   --ca:#C0335C;  --ca-soft:#FBE9EF;
+  /* El neurotransmisor tenía el mismo carmesí que el calcio, y en la
+     escena de las vesículas eran indistinguibles justo cuando importa
+     separarlos: el Ca²⁺ es el que dispara, el otro es el mensaje. */
+  --nt:#1B7FA8;  --nt-soft:#E5F1F7;
 
   --membrane:#8B96AC;
   --myelin:#EDE2CC;
@@ -53,33 +57,70 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
 .top .sub{font-size:13px;color:var(--ink-3);margin-right:auto}
 .count{font-family:var(--mono);font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 
-/* ── Riel de pasos ─────────────────────────────────────────── */
-.rail{
-  display:flex;gap:0;margin:20px 0 16px;
-  border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--surface);
+/* ── Riel de pasos, agrupado en tres actos ─────────────────────
+   La sinapsis se lee mucho mejor si se ve de entrada que son tres
+   tramos: eléctrico dentro de la primera neurona, químico en el
+   cruce, y otra vez eléctrico en la segunda. El riel lo dice. */
+.acts{
+  display:grid;grid-template-columns:3fr 3fr 2fr;gap:11px;margin:20px 0 15px;
+  align-items:stretch;
 }
-.rail button{
+@media (max-width:820px){ .acts{grid-template-columns:1fr;gap:9px} }
+.act{
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);
+  overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);
+}
+.act-head{
+  display:flex;align-items:center;gap:8px;padding:8px 12px 8px 11px;
+  border-bottom:1px solid var(--line-soft);background:var(--track);
+}
+.act-head .bead{
+  width:17px;height:17px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:var(--ac);color:#fff;font-family:var(--mono);font-size:9.5px;font-weight:700;
+}
+.act-head .nm{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  font-weight:700;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.act-head .kind{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:var(--ink-3);
+  margin-left:auto;white-space:nowrap;
+}
+.act-steps{display:flex;flex:1}
+.act-steps button{
   flex:1;min-width:0;border:0;border-right:1px solid var(--line-soft);
-  background:var(--surface);padding:9px 6px 10px;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:var(--surface);padding:9px 5px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
   font-family:var(--sans);color:var(--ink-3);transition:background .14s,color .14s;
 }
-.rail button:last-child{border-right:0}
-.rail button:hover{background:var(--track)}
-.rail button .n{
+.act-steps button:last-child{border-right:0}
+.act-steps button:hover{background:var(--track)}
+.act-steps button .n{
   font-family:var(--mono);font-size:10.5px;font-weight:700;
-  width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
-  border:1.5px solid var(--line);color:var(--ink-3);
+  width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+  border:1.5px solid var(--line);color:var(--ink-3);transition:background .14s,border-color .14s,color .14s;
 }
-.rail button .t{font-size:10.5px;line-height:1.25;text-align:center;font-weight:600}
-.rail button[aria-current="true"]{background:var(--sc-soft);color:var(--sc)}
-.rail button[aria-current="true"] .n{background:var(--sc);border-color:var(--sc);color:#fff}
-.rail button.done .n{border-color:var(--sc);color:var(--sc)}
-.rail button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
-@media (max-width:840px){
-  .rail{flex-wrap:wrap}
-  .rail button{flex:1 1 25%;border-bottom:1px solid var(--line-soft)}
-  .rail button .t{display:none}
+.act-steps button .t{font-size:10.5px;line-height:1.22;text-align:center;font-weight:600}
+.act-steps button[aria-current="true"]{background:var(--sc-soft);color:var(--sc)}
+.act-steps button[aria-current="true"] .n{background:var(--sc);border-color:var(--sc);color:#fff}
+.act-steps button.done .n{border-color:var(--sc);color:var(--sc);background:var(--sc-soft)}
+.act-steps button:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+/* La flecha entre actos deja claro que se leen en orden. */
+.act{position:relative}
+.act+.act::before{
+  content:"";position:absolute;left:-11px;top:50%;width:11px;height:1.5px;
+  background:var(--line);
+}
+.act+.act::after{
+  content:"";position:absolute;left:-5px;top:50%;transform:translateY(-50%);
+  border-left:5px solid var(--line);border-top:4px solid transparent;border-bottom:4px solid transparent;
+}
+@media (max-width:820px){
+  .act+.act::before{left:50%;top:-9px;width:1.5px;height:9px}
+  .act+.act::after{left:50%;top:-3px;transform:translateX(-50%);
+    border-left:4px solid transparent;border-right:4px solid transparent;
+    border-top:5px solid var(--line);border-bottom:0}
+  .act-steps button .t{font-size:10px}
 }
 
 /* ── Escenario ─────────────────────────────────────────────── */
@@ -99,6 +140,40 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
 }
 .canvas-box{position:relative;overflow-x:auto;background:var(--surface)}
 .canvas-box>canvas{display:block;width:100%;min-width:640px}
+
+/* ── Mapa localizador ──────────────────────────────────────────
+   El problema mayor de una secuencia con zooms distintos es que
+   se pierde el "dónde estoy". Esta tira fija enseña el circuito
+   entero y recuadra el trozo que se está ampliando abajo. */
+.map-box{
+  position:relative;overflow-x:auto;background:var(--track);
+  border-bottom:1px solid var(--line-soft);
+}
+.map-box>canvas{display:block;width:100%;min-width:640px}
+
+/* ── Barra de avance dentro del paso ───────────────────────── */
+.prog{height:3px;background:var(--line-soft);position:relative;overflow:hidden}
+.prog-in{
+  position:absolute;inset:0 auto 0 0;width:0;background:var(--sc);
+  border-radius:0 2px 2px 0;
+}
+
+/* ── Leyenda ───────────────────────────────────────────────── */
+.legend{
+  display:flex;flex-wrap:wrap;gap:7px 18px;align-items:center;
+  margin-top:13px;padding:10px 14px;
+  border:1px solid var(--line-soft);border-radius:10px;background:var(--surface);
+}
+.legend .item{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2)}
+.legend .sw{
+  width:15px;height:15px;border-radius:50%;flex:none;
+  background:var(--c);border:1px solid var(--c);
+  box-shadow:inset 2px 2px 3px rgba(255,255,255,.55);
+}
+.legend .sw.ves{border-radius:50%;background:var(--nt-soft);border:1.6px solid var(--nt)}
+.legend .sw.mem{border-radius:3px;background:var(--membrane);border-color:var(--membrane)}
+.legend .sw.mye{border-radius:3px;background:var(--myelin);border-color:var(--myelin-edge)}
+.legend .lab{margin-right:2px}
 
 /* ── Texto ─────────────────────────────────────────────────── */
 .below{display:grid;gap:16px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);margin-top:16px}
@@ -140,6 +215,7 @@ button.nav:disabled{opacity:.38;cursor:default}
 button.nav.primary{background:var(--sc);border-color:var(--sc);color:#fff}
 button.nav.primary:hover{background:var(--ink);border-color:var(--ink)}
 button.nav:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.nav.icon{padding:11px 14px;font-family:var(--mono);font-size:13px;min-width:104px}
 .hint{font-size:12.5px;color:var(--ink-3);margin-left:auto}
 kbd{
   font-family:var(--mono);font-size:11px;background:var(--track);
@@ -151,26 +227,69 @@ footer{
   font-size:12.5px;color:var(--ink-3);max-width:76ch;
 }
 @media (prefers-reduced-motion:reduce){ *{transition-duration:.01ms !important} }
+
+/* ═══════════════════════════════════════════════════════════════
+   FUNDAMENTO TEÓRICO — el texto de estudio que acompaña al
+   simulador. Va al final a propósito: primero se toca, después
+   se lee. Ancho limitado a ~1060 px porque son párrafos, no
+   controles, y a 1300 px de ancho no se leen.
+   ═══════════════════════════════════════════════════════════════ */
+.theory{max-width:1060px;margin:44px auto 0;padding-top:30px;border-top:1px solid var(--line)}
+.theory-head{max-width:70ch}
+.theory-head h2{font-size:24px;margin-top:8px}
+.theory-head .lede{margin:12px 0 0;color:var(--ink-2);font-size:15.5px;line-height:1.62}
+.th-grid{display:grid;gap:14px;margin-top:26px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:840px){ .th-grid{grid-template-columns:minmax(0,1fr)} }
+.th{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  box-shadow:var(--shadow);padding:17px 19px 18px;
+}
+.th h3{font-size:15.5px;margin-bottom:10px}
+.th h3 i{
+  font-family:var(--mono);font-style:normal;font-weight:600;font-size:11px;
+  letter-spacing:.1em;color:var(--ink-3);margin-right:9px;
+}
+.th p{margin:0 0 11px;color:var(--ink-2);font-size:14.5px;line-height:1.62}
+.th p:last-child{margin-bottom:0}
+.th strong{color:var(--ink);font-weight:600}
+.th em{color:var(--ink);font-style:italic}
+.th .t{font-family:var(--mono);font-size:12.5px;background:var(--track);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.th.wide{grid-column:1/-1;border-left:3px solid var(--accent)}
+.th.wide h3{color:var(--accent)}
+.theory a{color:inherit;text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--line)}
+.theory a:hover{text-decoration-color:currentColor}
+.toteoria{
+  font-size:12.5px;color:var(--ink-3);text-decoration:none;white-space:nowrap;
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;
+  transition:color .14s,border-color .14s;
+}
+.toteoria:hover{color:var(--ink);border-color:var(--ink-3)}
+@media print{ .theory{break-before:page} }
 </style>
 
 <header class="top">
   <div class="top-in">
     <h1>La Sinapsis Paso a Paso</h1>
     <span class="sub">Cómo una neurona le pasa un mensaje a la siguiente</span>
+      <a class="toteoria" href="#teoria">Fundamento teórico ↓</a>
     <span class="count" id="count">Paso 1 de 8</span>
   </div>
 </header>
 
 <div class="wrap">
-  <nav class="rail" id="rail" aria-label="Pasos"></nav>
+  <nav class="acts" id="acts" aria-label="Etapas de la sinapsis"></nav>
 
   <section class="stage" id="stage">
     <div class="stage-head">
       <h2 id="sTitle">La neurona en reposo</h2>
       <span class="chip" id="sChip">Reposo</span>
     </div>
-    <div class="canvas-box"><canvas id="cv" height="340"></canvas></div>
+    <div class="map-box"><canvas id="map" height="96" aria-hidden="true"></canvas></div>
+    <div class="canvas-box"><canvas id="cv" height="378"></canvas></div>
+    <div class="prog"><div class="prog-in" id="progIn"></div></div>
   </section>
+
+  <div class="legend" id="legend"></div>
 
   <div class="below">
     <div class="card">
@@ -187,9 +306,128 @@ footer{
   <div class="controls">
     <button class="nav" id="prev">← Anterior</button>
     <button class="nav primary" id="next">Siguiente →</button>
+    <button class="nav icon" id="play">❚❚ Pausa</button>
     <button class="nav" id="restart">Volver al inicio</button>
-    <span class="hint">Usa <kbd>←</kbd> <kbd>→</kbd> para moverte entre pasos</span>
+    <span class="hint">
+      <kbd>←</kbd> <kbd>→</kbd> cambian de etapa · <kbd>espacio</kbd> pausa
+    </span>
   </div>
+
+  <!-- ───────── Fundamento teórico ───────── -->
+  <section class="theory" id="teoria" style="--accent:var(--nt)" aria-labelledby="h-teoria">
+    <div class="theory-head">
+      <span class="lab">Fundamento teórico</span>
+      <h2 id="h-teoria">De señal eléctrica a mensaje químico</h2>
+      <p class="lede">
+        La animación de arriba recorre las ocho etapas en orden. Lo que sigue explica por qué el orden es
+        justamente ese, y por qué la evolución escogió dar este rodeo químico pudiendo conectar dos neuronas
+        con un cable directo.
+      </p>
+    </div>
+
+    <div class="th-grid">
+      <article class="th">
+        <h3><i>01</i>Por qué no basta con un cable</h3>
+        <p>Las sinapsis eléctricas existen: dos células unidas por poros que dejan pasar la corriente
+        directamente, sin intermediarios. Son más rápidas y más fieles. Y aun así, la inmensa mayoría de las
+        sinapsis del sistema nervioso son <strong>químicas</strong>, que gastan más y tardan más — alrededor de
+        medio milisegundo solo en el paso químico.</p>
+        <p>El rodeo compra cuatro cosas que un cable no da. <strong>Amplifica</strong>: una señal pequeña puede
+        liberar miles de moléculas. Va en <strong>un solo sentido</strong>, porque el que suelta y el que recibe
+        tienen maquinarias distintas. Se puede <strong>modular</strong>: cada paso de la cadena es un punto donde
+        otra señal, una hormona o un fármaco pueden intervenir. Y sobre todo, <strong>cambia con el uso</strong>:
+        una sinapsis química puede hacerse más fuerte o más débil, y ahí es donde vive el aprendizaje.</p>
+        <p>El precio en velocidad es lo que cuesta tener un sistema nervioso capaz de aprender.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>02</i>El calcio traduce voltaje en secreción</h3>
+        <p>El terminal presináptico tiene que convertir un cambio de voltaje en la liberación de un producto
+        químico, y el traductor es el <strong>calcio</strong>.</p>
+        <p>En la <strong>zona activa</strong> —el trozo de membrana situado justo enfrente de los receptores— se
+        concentran canales de calcio dependientes de voltaje. Están cerrados hasta que llega el potencial de
+        acción; entonces se abren y entra calcio.</p>
+        <p>El calcio sirve de señal por una razón concreta: su concentración dentro de la célula es unas diez
+        mil veces menor que fuera. Es el ion con el gradiente más brutal, y eso lo convierte en un interruptor
+        casi sin ruido de fondo — cualquier entrada se nota. Además, la maquinaria de fusión necesita que
+        <strong>varios iones de calcio la agarren a la vez</strong>, así que la relación entre calcio y liberación
+        es muy empinada: con poco calcio no se libera casi nada; con un poco más, se libera casi todo.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>03</i>La liberación viene en paquetes</h3>
+        <p>El neurotransmisor no se vierte a chorro: está guardado en <strong>vesículas</strong>, y cada vesícula
+        contiene aproximadamente la misma cantidad. Cuando una se fusiona con la membrana suelta su contenido
+        entero. Esa es la unidad de la transmisión — el <strong>cuanto</strong>.</p>
+        <p>Un potencial de acción no vacía el terminal: hace que se fusionen unas pocas de las vesículas que
+        estaban preparadas junto a la zona activa. Y no lo hace siempre igual, porque la fusión es
+        <strong>probabilística</strong>. El mismo potencial de acción, en la misma sinapsis, puede liberar tres
+        vesículas o ninguna.</p>
+        <p>Esa probabilidad no es un defecto: es una variable que el sistema regula. Buena parte de lo que
+        llamamos «una sinapsis fuerte» es sencillamente una sinapsis con alta probabilidad de liberación o con
+        más vesículas listas. Después de la fusión, la membrana de la vesícula se recupera y se rellena: el
+        terminal recicla su material sin parar.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>04</i>Veinte nanómetros de difusión pura</h3>
+        <p>La hendidura sináptica es asombrosamente estrecha: unos <strong>20 nanómetros</strong>. A esa escala
+        basta la difusión —el movimiento al azar de las moléculas— para cruzarla en microsegundos, sin gastar
+        energía y sin necesitar ningún transporte.</p>
+        <p>Que sea tan estrecha hace además que la concentración de neurotransmisor sea altísima durante un
+        instante y caiga en picado enseguida. Ese pulso breve y concentrado es exactamente lo que necesita un
+        receptor rápido: una señal con principio y final claros.</p>
+        <p>Y explica por qué la sinapsis está tan bien envuelta por células gliales. Si el neurotransmisor
+        pudiera escaparse libremente activaría receptores de sinapsis vecinas, y el mensaje dejaría de ser
+        privado.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>05</i>El receptor decide qué significa el mensaje</h3>
+        <p>Conviene desmontar aquí un error muy extendido: <strong>no hay neurotransmisores excitadores e
+        inhibidores</strong>. El efecto lo decide el receptor que la molécula se encuentra al otro lado. El mismo
+        mensajero puede excitar en una sinapsis y frenar en otra, según a qué receptor se acople y qué ion deje
+        pasar ese receptor.</p>
+        <p>Los receptores vienen en dos familias. Los <strong>ionotrópicos</strong> son canal y receptor en la
+        misma proteína: el neurotransmisor se acopla, el poro se abre, y el efecto ocurre en menos de un
+        milisegundo y dura unos pocos. Son los de la transmisión rápida, punto a punto.</p>
+        <p>Los <strong>metabotrópicos</strong> no tienen poro. Al acoplarse ponen en marcha una cascada química
+        dentro de la célula —proteínas G, segundos mensajeros— que puede abrir canales lejanos, cambiar el
+        metabolismo o incluso la expresión de genes. Son lentos, tardan décimas de segundo, pero sus efectos
+        duran de segundos a horas. Cuando se dice que la dopamina o la serotonina «modulan el estado» de un
+        circuito, casi siempre se está hablando de esto.</p>
+      </article>
+
+      <article class="th">
+        <h3><i>06</i>Apagar el mensaje es parte del mensaje</h3>
+        <p>Una señal que no termina no es una señal. Si el neurotransmisor se quedara en la hendidura, el
+        receptor seguiría activado y la sinapsis quedaría sorda a lo que viniera después.</p>
+        <p>Hay tres maneras de limpiarla, y suelen actuar juntas: la <strong>recaptación</strong>, en la que unos
+        transportadores devuelven la molécula al terminal o a la glía para reutilizarla; la
+        <strong>degradación enzimática</strong> en la propia hendidura —así trabaja la acetilcolinesterasa con la
+        acetilcolina—; y la simple <strong>difusión</strong> fuera del espacio sináptico.</p>
+        <p>Este paso es, con diferencia, la diana farmacológica más frecuente. Los antidepresivos ISRS bloquean
+        el transportador que recapta la serotonina y la dejan actuando más tiempo. La cocaína hace lo mismo con
+        la dopamina. Y los insecticidas organofosforados y algunos gases nerviosos bloquean la
+        acetilcolinesterasa: la acetilcolina no se retira, el músculo no se relaja, y eso es lo que mata.</p>
+      </article>
+
+      <article class="th wide">
+        <h3><i>07</i>Lo que esto significa para el curso</h3>
+        <p>Las ocho etapas de arriba no son solo una secuencia que memorizar: son <strong>ocho puntos de
+        intervención</strong>. Casi todo lo que altera la conducta —una droga, un fármaco, una toxina, una
+        mutación— actúa sobre alguno de ellos. Saber en cuál actúa una sustancia es casi saber qué va a hacerle
+        a la persona que la toma.</p>
+        <p>Y son también los puntos donde la sinapsis se modifica a sí misma con la experiencia: más vesículas
+        listas, mayor probabilidad de liberación, más receptores en la membrana de enfrente. La sinapsis es la
+        unidad más pequeña del sistema nervioso capaz de cambiar por lo que le pasa, y por eso es la candidata
+        más firme al lugar físico donde se guarda lo aprendido.</p>
+        <p>Falta ver qué hace la neurona receptora con todos los mensajes que le llegan a la vez, y eso es lo
+        que muestra <a href="La%20Sinapsis%20en%20Acci%C3%B3n.html">La Sinapsis en Acción</a>. Para los números y
+        las concentraciones, está el <a href="Laboratorio%20del%20Axon.html">Laboratorio del Axón</a>.</p>
+      </article>
+    </div>
+  </section>
 
   <footer>
     Los dibujos están simplificados a propósito: las proporciones reales entre la neurona, los canales y los
@@ -209,9 +447,21 @@ const ease = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
 /* ═══════════════════════════════════════════════════════════════
    PASOS
    ═══════════════════════════════════════════════════════════════ */
+/* Los tres actos. La sinapsis es eléctrica → química → eléctrica,
+   y verlo antes de empezar ordena todo lo demás. */
+const ACTS = [
+  { nm:'Acto 1 · La neurona que envía', kind:'ELÉCTRICO', color:'na', steps:[0,1,2] },
+  { nm:'Acto 2 · El cruce',             kind:'QUÍMICO',   color:'ca', steps:[3,4,5] },
+  { nm:'Acto 3 · La que recibe',        kind:'ELÉCTRICO', color:'k',  steps:[6,7]   },
+];
+
+/* `focus` = tramo del mapa localizador que se está ampliando, en
+   fracciones de su ancho. Avanzan siempre hacia la derecha: el
+   recuadro recorre el circuito de principio a fin. */
 const STEPS = [
   {
     n:'La neurona en reposo', chip:'Reposo', color:'k', scene:'reposo', dur:5200,
+    focus:[0.13,0.40], where:'la membrana del axón, en calma',
     body:`<p>Cuando la neurona no está haciendo nada, no está “apagada”: está <strong>cargada</strong>, como
       una pila. Por fuera hay mucho <strong>sodio (Na⁺)</strong> y por dentro mucho <strong>potasio (K⁺)</strong>.</p>
       <p>Como en total queda más carga positiva fuera que dentro, el interior de la neurona es
@@ -223,7 +473,8 @@ const STEPS = [
            ['Los canales están cerrados','membrane']],
   },
   {
-    n:'Llega el impulso', chip:'Potencial de acción', color:'na', scene:'impulso', dur:4200,
+    n:'Llega el impulso', chip:'Potencial de acción', color:'na', scene:'impulso', dur:4600,
+    focus:[0.02,0.46], where:'el axón entero, del soma hacia el terminal',
     body:`<p>La neurona recibe suficiente estimulación y dispara un <strong>potencial de acción</strong>:
       una onda eléctrica que recorre el axón hasta el final.</p>
       <p>El axón está envuelto en <strong>mielina</strong>, una capa aislante con huecos. La señal no viaja
@@ -236,6 +487,7 @@ const STEPS = [
   },
   {
     n:'Se abren los canales de sodio', chip:'Nodo de Ranvier', color:'na', scene:'nodo', dur:5600,
+    focus:[0.245,0.315], where:'dentro de uno de esos huecos, muy de cerca',
     body:`<p>Vamos a acercarnos a uno de esos huecos. Ahí, clavados en la membrana, hay unas puertas
       llamadas <strong>canales de sodio</strong>. Se abren cuando notan un cambio de carga cerca.</p>
       <p>Al abrirse, el <strong>Na⁺</strong> que estaba fuera entra en avalancha. Como el sodio es positivo,
@@ -250,6 +502,7 @@ const STEPS = [
   },
   {
     n:'Entra el calcio', chip:'Terminal', color:'ca', scene:'calcio', dur:5200,
+    focus:[0.44,0.605], where:'el final del axón: el terminal sináptico',
     body:`<p>La onda llega al final del axón, el <strong>terminal sináptico</strong>. Aquí hay otro tipo de
       puerta: los <strong>canales de calcio (Ca²⁺)</strong>, que también se abren con el cambio eléctrico.</p>
       <p>El calcio entra, y este es el momento clave de toda la historia: el calcio es el
@@ -258,33 +511,36 @@ const STEPS = [
       <b>no se libera nada</b> y el mensaje se pierde.`,
     watch:[['Los canales de calcio se abren al llegar la onda','ca'],
            ['El Ca²⁺ entra en el terminal','ca'],
-           ['Las vesículas empiezan a moverse','ca']],
+           ['Las vesículas empiezan a moverse','nt']],
   },
   {
     n:'Se liberan los neurotransmisores', chip:'Exocitosis', color:'ca', scene:'vesiculas', dur:5400,
+    focus:[0.50,0.615], where:'la pared del terminal, por dentro',
     body:`<p>Dentro del terminal hay unas bolsitas llamadas <strong>vesículas</strong>, llenas de
       <strong>neurotransmisor</strong>: la sustancia química que lleva el mensaje.</p>
       <p>El calcio que acaba de entrar hace que esas bolsitas se peguen a la membrana, se abran y
       <strong>vuelquen su contenido</strong> al espacio de fuera. Este proceso se llama exocitosis.</p>`,
     key:`El mensaje deja de ser eléctrico y pasa a ser <b>químico</b>. Es el punto donde actúan casi todos
       los medicamentos psiquiátricos y las drogas.`,
-    watch:[['Las vesículas se acercan a la membrana','ca'],
-           ['Se fusionan y se abren','ca'],
-           ['El neurotransmisor sale al espacio','ca']],
+    watch:[['Las vesículas se acercan a la membrana','nt'],
+           ['Se fusionan y se abren','nt'],
+           ['El neurotransmisor sale al espacio','nt']],
   },
   {
     n:'El mensaje cruza el espacio', chip:'Hendidura', color:'ca', scene:'hendidura', dur:4600,
+    focus:[0.575,0.675], where:'el hueco entre las dos neuronas',
     body:`<p>Las dos neuronas <strong>no se tocan</strong>. Entre ellas queda un espacio minúsculo llamado
       <strong>hendidura sináptica</strong>.</p>
       <p>El neurotransmisor lo cruza simplemente <strong>flotando</strong>, hasta chocar con la neurona de
       enfrente. No hay nada que lo empuje: se mueve solo, por difusión.</p>`,
     key:`El espacio es tan pequeño que cruzarlo tarda menos de <b>una milésima de segundo</b>.`,
     watch:[['Las dos neuronas nunca se tocan','membrane'],
-           ['El neurotransmisor cruza flotando','ca'],
+           ['El neurotransmisor cruza flotando','nt'],
            ['Va hacia los receptores de enfrente','k']],
   },
   {
     n:'Se abren los canales de la otra neurona', chip:'Receptores', color:'k', scene:'receptores', dur:5400,
+    focus:[0.635,0.75], where:'la membrana de la segunda neurona',
     body:`<p>En la neurona de enfrente hay <strong>receptores</strong>: cerraduras que solo encajan con un
       neurotransmisor concreto, como una llave con su cerradura.</p>
       <p>Cuando el neurotransmisor encaja, <strong>abre el canal</strong> y entra Na⁺ en la segunda neurona.
@@ -292,12 +548,13 @@ const STEPS = [
       una <strong>sustancia química</strong>.</p>`,
     key:`Por eso se llaman <b>canales dependientes de ligando</b>: el “ligando” es la sustancia que encaja
       y abre la puerta.`,
-    watch:[['El neurotransmisor encaja en el receptor','ca'],
+    watch:[['El neurotransmisor encaja en el receptor','nt'],
            ['El canal se abre y entra Na⁺','na'],
            ['Si no encaja, no pasa nada','ink']],
   },
   {
     n:'La corriente excitatoria', chip:'PEPS', color:'na', scene:'peps', dur:6400,
+    focus:[0.66,0.98], where:'dentro de la segunda neurona, midiendo su voltaje',
     body:`<p>Ese Na⁺ que entra es una <strong>corriente postsináptica excitatoria</strong>. Al meterse carga
       positiva, el interior de la segunda neurona se vuelve <strong>menos negativo</strong>. A ese pequeño
       empujón se le llama <strong>PEPS</strong>.</p>
@@ -315,6 +572,8 @@ const STEPS = [
 
 let idx = 0;
 let stepT0 = performance.now();
+let curP = 0;          // avance dentro del paso actual, 0…1
+let playing = true;
 
 /* ═══════════════════════════════════════════════════════════════
    PALETA
@@ -323,7 +582,7 @@ let PAL = {};
 function readPalette(){
   const cs = getComputedStyle(document.documentElement);
   const g = n => cs.getPropertyValue('--'+n).trim();
-  PAL = { na:g('na'), k:g('k'), cl:g('cl'), ca:g('ca'),
+  PAL = { na:g('na'), k:g('k'), cl:g('cl'), ca:g('ca'), nt:g('nt'),
           ink:g('ink'), ink2:g('ink-2'), ink3:g('ink-3'),
           line:g('line'), lineSoft:g('line-soft'), track:g('track'),
           surface:g('surface'), membrane:g('membrane'),
@@ -517,12 +776,12 @@ function nt(x, y, r, alpha){
   const R = r || 5;
   ctx.globalAlpha = alpha == null ? 1 : alpha;
   const gl = ctx.createRadialGradient(x, y, 0, x, y, R*2.1);
-  gl.addColorStop(0, hexA(PAL.ca, .28)); gl.addColorStop(1, hexA(PAL.ca, 0));
+  gl.addColorStop(0, hexA(PAL.nt, .28)); gl.addColorStop(1, hexA(PAL.nt, 0));
   ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, R*2.1, 0, 7); ctx.fill();
   const g = ctx.createRadialGradient(x - R*.35, y - R*.4, R*.1, x, y, R);
-  g.addColorStop(0, hexA(PAL.ca, .95)); g.addColorStop(1, hexA(PAL.ca, .68));
+  g.addColorStop(0, hexA(PAL.nt, .95)); g.addColorStop(1, hexA(PAL.nt, .68));
   ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = hexA(PAL.ca, .9); ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = hexA(PAL.nt, .9); ctx.lineWidth = 1; ctx.stroke();
   ctx.beginPath(); ctx.arc(x - R*.32, y - R*.36, R*.26, 0, 7);
   ctx.fillStyle = hexA('#ffffff', .5); ctx.fill();
   ctx.globalAlpha = 1;
@@ -533,12 +792,14 @@ function vesicle(x, y, r, squash, fill){
   ctx.beginPath();
   if (squash > .02) ctx.ellipse(x, y, r*(1-squash*0.5), r*(1+squash*0.34), 0, 0, 7);
   else ctx.arc(x, y, r, 0, 7);
-  shadowOn(PAL.ca, 7, 1.5);
+  shadowOn(PAL.nt, 7, 1.5);
   const g = ctx.createRadialGradient(x - r*.35, y - r*.4, r*.12, x, y, r);
-  g.addColorStop(0, hexA(PAL.ca, .22)); g.addColorStop(1, hexA(PAL.ca, .10));
+  g.addColorStop(0, hexA(PAL.nt, .20)); g.addColorStop(1, hexA(PAL.nt, .09));
   ctx.fillStyle = g; ctx.fill();
   shadowOff();
-  ctx.strokeStyle = hexA(PAL.ca, .78); ctx.lineWidth = 1.7; ctx.stroke();
+  /* La vesícula es una bolsa de neurotransmisor, así que lleva su color:
+     el carmesí queda reservado al Ca²⁺ que la hace fusionarse. */
+  ctx.strokeStyle = hexA(PAL.nt, .80); ctx.lineWidth = 1.7; ctx.stroke();
   for (let j=0;j<(fill==null?4:fill);j++)
     nt(x - r*.32 + (j%2)*r*.62, y - r*.30 + Math.floor(j/2)*r*.62, r*0.22, .92);
 }
@@ -660,16 +921,33 @@ SCENES.impulso = (p) => {
       txt('Na⁺', X, cy-tube*3.1, PAL.na, 11, 'center', 700);
     }
   }
-  // terminal
-  const tOn = clamp((p-0.88)*8, 0, 1);
+  /* El terminal se queda apagado a propósito: aquí la onda solo
+     recorre el axón. Su llegada es el paso 4, y encenderlo ya
+     rompía el orden de la historia. */
   ctx.beginPath(); ctx.arc(axEnd+26, cy, 30, 0, 7);
-  ctx.fillStyle = tOn>.05 ? hexA(PAL.ca,.25) : hexA(PAL.membrane,.16);
-  ctx.fill(); ctx.strokeStyle = tOn>.05 ? PAL.ca : hexA(PAL.membrane,.9);
-  ctx.lineWidth = 1.6+tOn*2; ctx.stroke();
-  txt('terminal', axEnd+26, cy+48, PAL.ink3, 11);
+  ctx.fillStyle = hexA(PAL.membrane,.10);
+  ctx.fill(); ctx.strokeStyle = hexA(PAL.membrane,.75);
+  ctx.lineWidth = 1.4; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);
+  txt('terminal', axEnd+26, cy+48, hexA(PAL.ink3,.9), 11);
+  txt('paso 4', axEnd+26, cy+62, hexA(PAL.ink3,.7), 9.5);
 
   txt('nodos de Ranvier · la señal salta de uno a otro', (axStart+axEnd)/2, cy+tube*2.6+16, PAL.ink3, 11.5);
-  txt('mielina (aislante)', nodeX(1)+ (nodeX(2)-nodeX(1))/2, cy-tube*2.4-14, PAL.myelinEdge, 11);
+  const myx = nodeX(1) + (nodeX(2)-nodeX(1))/2;
+  callout(myx, cy-tube*1.05, myx, cy-tube*4.6, 'mielina (aislante)', PAL.myelinEdge);
+
+  /* Y en la segunda mitad se recuadra el nodo que vamos a ampliar
+     en el paso siguiente: el zoom deja de ser un salto sin aviso. */
+  const zoomIn = clamp((p-0.52)/0.20, 0, 1);
+  if (zoomIn > 0){
+    const zx = nodeX(3), bw = 42, bh = tube*3.4;
+    ctx.save();
+    ctx.globalAlpha = zoomIn;
+    ctx.strokeStyle = PAL.na; ctx.lineWidth = 1.6; ctx.setLineDash([4,3]);
+    rr(zx-bw/2, cy-bh/2, bw, bh, 6); ctx.stroke();
+    ctx.setLineDash([]);
+    txt('paso 3 · aquí dentro', zx, cy+bh/2+16, PAL.na, 11, 'center', 700);
+    ctx.restore();
+  }
 };
 
 /* 3 · Canal de sodio en el nodo ──────────────────────────────── */
@@ -739,69 +1017,92 @@ SCENES.calcio = (p) => {
 
   // cuerpo del terminal
   ctx.beginPath();
-  ctx.moveTo(W*0.12, cyy-16);
-  ctx.lineTo(W*0.30, cyy-16);
-  ctx.quadraticCurveTo(W*0.40, cyy-96, cx+40, cyy-92);
-  ctx.lineTo(wallX-th/2, cyy-92);
-  ctx.lineTo(wallX-th/2, cyy+92);
-  ctx.lineTo(cx+40, cyy+92);
-  ctx.quadraticCurveTo(W*0.40, cyy+96, W*0.30, cyy+16);
-  ctx.lineTo(W*0.12, cyy+16);
+  // El cuello del axón se acorta: antes dejaba un tercio del lienzo vacío.
+  ctx.moveTo(W*0.03, cyy-16);
+  ctx.lineTo(W*0.16, cyy-16);
+  ctx.quadraticCurveTo(W*0.28, cyy-104, cx+30, cyy-100);
+  ctx.lineTo(wallX-th/2, cyy-100);
+  ctx.lineTo(wallX-th/2, cyy+100);
+  ctx.lineTo(cx+30, cyy+100);
+  ctx.quadraticCurveTo(W*0.28, cyy+104, W*0.16, cyy+16);
+  ctx.lineTo(W*0.03, cyy+16);
   ctx.closePath();
   ctx.fillStyle = hexA(PAL.membrane,.035); ctx.fill();
   ctx.strokeStyle = hexA(PAL.membrane,.85); ctx.lineWidth = 1.6; ctx.stroke();
-  txt('terminal sináptico', W*0.36, cyy+112, PAL.ink3, 11.5);
+  txt('terminal sináptico', W*0.22, cyy+124, PAL.ink3, 11.5);
 
   // pared con canales de calcio
-  bilayerV(cyy-92, cyy+92, wallX, th);
-  [-52, 0, 52].forEach(dy => channelV(wallX, cyy+dy, th, open, PAL.ca));
-  callout(wallX, cyy-92, wallX+4, cyy-112,
-          open<.3 ? 'canales de calcio · cerrados' : 'canales de calcio · ABIERTOS', PAL.ca);
+  bilayerV(cyy-100, cyy+100, wallX, th);
+  const CAN = [-70, 0, 70];
+  CAN.forEach(dy => channelV(wallX, cyy+dy, th, open, PAL.ca));
+  callout(wallX, cyy-100, wallX-6, cyy-122,
+          open<.3 ? 'canales de calcio · cerrados' : 'canales de calcio · ABIERTOS', PAL.ca, 'right');
 
   // onda que llega
   const waveP = clamp(p/0.22, 0, 1);
   if (p < .3){
-    const wx = lerp(W*0.10, wallX-30, waveP);
+    const wx = lerp(W*0.04, wallX-40, waveP);
     const g = ctx.createRadialGradient(wx, cyy, 4, wx, cyy, 42);
     g.addColorStop(0, hexA(PAL.na,.42)); g.addColorStop(1, hexA(PAL.na,0));
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(wx, cyy, 42, 0, 7); ctx.fill();
     txt('llega el impulso', wx, cyy-64, PAL.na, 11.5, 'center', 700);
   }
 
-  // calcio fuera y entrando
-  for (let i=0;i<5;i++){
-    const yy = cyy - 70 + i*35;
-    ion(wallX + 44 + Math.sin(p*6+i)*4, yy, 'Ca²⁺', PAL.ca, 12);
+  /* — Calcio esperando fuera —
+       Se reparte en una nube ancha y lejos de la pared. Pegado a los
+       canales, como estaba, los que esperaban y los que entraban se
+       superponían y todo se leía como un borrón rojo. */
+  const outX = wallX + 96;
+  for (let i=0;i<7;i++){
+    const gx = outX + (i%3)*54 + Math.sin(p*5+i*1.3)*4;
+    const gy = cyy - 78 + Math.floor(i/3)*66 + (i%3)*22 + Math.cos(p*4+i)*5;
+    ion(Math.min(gx, W-26), gy, 'Ca²⁺', PAL.ca, 12, .92);
   }
+  txt('Ca²⁺ fuera de la neurona', Math.min(outX+54, W-26), cyy-118, hexA(PAL.ca,.85), 11);
+
+  /* — Y el que atraviesa: sale de la nube, cruza el canal y se queda
+       dentro, cerca de las vesículas que va a activar. — */
   if (open > .3){
-    [-52,0,52].forEach((dy,k) => {
+    CAN.forEach((dy,k) => {
       for (let i=0;i<3;i++){
-        const q = ((p-.34)*1.9 + i*0.33 + k*0.12) % 1;
+        const q = ((p-.34)*1.6 + i*0.34 + k*0.11) % 1;
         if (q < 0) continue;
-        const x = lerp(wallX+22, wallX-70, q);
-        ion(x, cyy+dy + Math.sin(q*4)*5, 'Ca²⁺', PAL.ca, 11, clamp(1-q*0.35,0,1));
+        const x = lerp(wallX+78, wallX-70, q);
+        ion(x, cyy+dy + Math.sin(q*4)*6, 'Ca²⁺', PAL.ca, 11, clamp(1.1-q*0.5, 0, 1));
       }
-      arrow(wallX-26, cyy+dy, -1, 0, 26, PAL.ca, .8, 5);
     });
+    // Las flechas van en los huecos entre canales, no encima del paso
+    // de los iones, que es donde antes se tapaban.
+    [-35, 35].forEach(dy => arrow(wallX-30, cyy+dy, -1, 0, 30, PAL.ca, .7, 5));
   }
-  // vesículas empezando a moverse
-  const stir = clamp((p-.55)/.45, 0, 1);
-  for (let i=0;i<5;i++){
-    const a = (i/5)*Math.PI*2 + p*1.2;
-    const vx = cx - 46 + Math.cos(a)*40*(1-stir*0.25);
-    const vy = cyy + Math.sin(a)*46*(1-stir*0.2);
+
+  /* — Vesículas: al entrar el calcio dejan el corro y se acercan a la
+       pared, que es justo por donde sigue el paso 5. — */
+  const stir = clamp((p-.45)/.55, 0, 1);
+  const home = cx - 60;
+  for (let i=0;i<6;i++){
+    const a = (i/6)*Math.PI*2 + p*1.1;
+    const vx = lerp(home + Math.cos(a)*54, wallX-142 - (i%2)*36, ease(stir));
+    const vy = lerp(cyy + Math.sin(a)*56, cyy - 76 + i*30.5, ease(stir));
     vesicle(vx, vy, 13, 0, 4);
   }
-  txt('vesículas', cx-46, cyy+82, PAL.ca, 11);
+  txt('vesículas', home, cyy+126, PAL.nt, 11);
+  if (stir > .25){
+    ctx.globalAlpha = clamp((stir-.25)/.4, 0, 1);
+    txt('el Ca²⁺ las llama hacia la pared', (home+wallX)/2, cyy+152, PAL.nt, 11.5, 'center', 700);
+    ctx.globalAlpha = 1;
+  }
 };
 
 /* 5 · Vesículas se fusionan ──────────────────────────────────── */
 SCENES.vesiculas = (p) => {
   const cyy = H*0.50, th = 24;
   const boxL  = W*0.06;
-  const wallX = W*0.56;            // membrana del terminal
-  const postX = W*0.86;            // membrana de la neurona de enfrente
-  const halfH = 104;
+  /* La pared se corre a la derecha y la neurona de enfrente ya no se
+     dibuja: esta etapa es la salida del mensaje, no su llegada. Antes
+     el cruce se veía aquí entero y el paso 6 repetía lo mismo. */
+  const wallX = W*0.70;            // membrana del terminal
+  const halfH = 116;
 
   /* — Cuerpo del terminal — */
   rr(boxL, cyy-halfH, wallX-th/2-boxL, halfH*2, 16);
@@ -811,24 +1112,34 @@ SCENES.vesiculas = (p) => {
 
   bilayerV(cyy-halfH, cyy+halfH, wallX, th);
 
-  /* — Neurona de enfrente, para que el mensaje tenga destino — */
-  bilayerV(cyy-halfH, cyy+halfH, postX, th);
-  regionV(cyy-halfH, cyy+halfH, W-16, '', PAL.k, .25, 'right');
-  [-56,0,56].forEach(dy => channelV(postX, cyy+dy, th, 0, PAL.k));
-  txt('neurona que recibe', (postX+W)/2, cyy-halfH-16, PAL.ink3, 11);
-  txt('hendidura', (wallX+postX)/2, cyy+halfH+18, PAL.ink3, 10.5);
+  /* — El borde derecho es ya la hendidura, sin destino todavía — */
+  regionV(cyy-halfH, cyy+halfH, W-16, '', PAL.nt, .25, 'right');
+  txt('a la hendidura', W-30, cyy-halfH-16, hexA(PAL.nt,.9), 11, 'right', 600);
+  txt('el cruce, en el paso 6', W-30, cyy+halfH+18, hexA(PAL.ink3,.85), 10.5, 'right');
 
-  /* — Reserva: vesículas que aún esperan dentro — */
-  const pool = [[-0.62,-0.52],[-0.44,0.18],[-0.70,0.58],[-0.26,-0.66],[-0.20,0.62],[-0.50,-0.08]];
-  pool.forEach(([fx,fy],i) => {
-    const vx = lerp(boxL+26, wallX-70, (fx+1)/2*1.1);
-    const vy = cyy + fy*(halfH-26) + Math.sin(p*Math.PI*2 + i*1.4)*3;
+  /* — Reserva: vesículas que aún esperan dentro —
+       Van agrupadas al fondo del terminal, en su propia zona. Antes se
+       repartían por todo el cuerpo y las que viajaban hacia la pared les
+       pasaban por encima, que es justo la confusión que hay que evitar:
+       una cosa es la reserva y otra la que ya va de camino. */
+  const poolL = boxL+22, poolR = boxL+168;
+  rr(poolL, cyy-98, poolR-poolL, 184, 12);
+  ctx.fillStyle = hexA(PAL.nt,.045); ctx.fill();
+  ctx.strokeStyle = hexA(PAL.nt,.22); ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+  ctx.stroke(); ctx.setLineDash([]);
+
+  for (let i=0;i<6;i++){
+    const cols = i%2, row = Math.floor(i/2);
+    const vx = boxL + 58 + cols*72;
+    const vy = cyy - 64 + row*64 + Math.sin(p*Math.PI*2 + i*1.4)*3;
     vesicle(vx, vy, 13, 0, 4);
-  });
-  txt('vesículas en reserva', lerp(boxL+26, wallX-70, .45), cyy+halfH-6, PAL.ca, 10.5);
+  }
+  txt('vesículas en reserva', (poolL+poolR)/2, cyy+102, PAL.nt, 10.5);
 
   /* — Tres vesículas en ciclo continuo y escalonado —
-       así siempre hay una viajando, una fusionándose y otra soltando. */
+       así siempre hay una viajando, una fusionándose y otra soltando.
+       Arrancan pegadas al borde de la reserva, para que se lea que salen
+       de ahí y no que aparecen de la nada. */
   const lanes = [-58, 0, 58];
   lanes.forEach((dy, i) => {
     const q = (p + i/3) % 1;
@@ -838,36 +1149,39 @@ SCENES.vesiculas = (p) => {
     const spill  = clamp((q-0.58)/0.42, 0, 1);   // suelta el contenido
 
     if (q < 0.92){
-      const vx = lerp(boxL+70, wallX - th/2 - 11, ease(travel));
+      const vx = lerp(poolR + 14, wallX - th/2 - 11, ease(travel));
       const r  = 14 - fuse*5;
       // el contenido va vaciándose conforme se fusiona
       vesicle(vx, yBase, r, fuse, Math.max(0, 4 - Math.round(spill*4)));
     }
 
-    /* — El neurotransmisor cruza hasta los receptores — */
+    /* — El neurotransmisor sale a la hendidura y se aleja del borde,
+         difuminándose. Adónde llega es asunto del paso 6. — */
     if (spill > 0){
       for (let j=0;j<6;j++){
         const s = clamp(spill*1.5 - j*0.11, 0, 1);
         if (s <= 0) continue;
-        const nx = lerp(wallX+th/2+4, postX-th/2-6, ease(s));
+        const nx = lerp(wallX+th/2+4, W-24, ease(s));
         const ny = yBase + Math.sin(j*1.9 + s*3)*15*(1-s*0.55);
-        nt(nx, ny, 4.6, clamp(1-s*0.2, 0, 1));
+        nt(nx, ny, 4.6, clamp(1-s*0.75, 0, 1));
       }
-      arrow(wallX+th/2+10, yBase, 1, 0, 24, PAL.ca, Math.min(spill,.7)*1.1, 5);
+      arrow(wallX+th/2+10, yBase, 1, 0, 24, PAL.nt, Math.min(spill,.7)*1.1, 5);
     }
 
     if (i === 1){
       const lbl = fuse < .05 ? 'la vesícula se acerca a la membrana'
                 : spill < .05 ? 'se fusiona y se abre'
                 : 'suelta el neurotransmisor a la hendidura';
-      txt(lbl, (boxL+postX)/2, cyy+halfH+42, PAL.ca, 12.5, 'center', 700);
+      txt(lbl, (boxL+wallX)/2, cyy+halfH+42, PAL.nt, 12.5, 'center', 700);
     }
   });
 
-  /* — El calcio que lo desencadena, junto a la membrana — */
-  for (let i=0;i<4;i++){
-    ion(wallX-40, cyy-66+i*44 + Math.sin(p*7+i)*3, 'Ca²⁺', PAL.ca, 11, .8);
-  }
+  /* — El calcio que lo desencadena, junto a la membrana —
+       Se coloca en los huecos ENTRE los tres carriles: a la altura de
+       ellos se montaba encima de la vesícula que se está fusionando. */
+  [-87, -29, 29, 87].forEach((dy,i) => {
+    ion(wallX-52, cyy+dy + Math.sin(p*7+i)*3, 'Ca²⁺', PAL.ca, 11, .8);
+  });
   // alineada a la derecha: centrada se metía encima de la membrana
   txt('el Ca²⁺ dispara la fusión', wallX-30, cyy-halfH-16, PAL.ca, 10.5, 'right');
 };
@@ -909,7 +1223,7 @@ SCENES.hendidura = (p) => {
     const y = lerp(y0, y1, e) + Math.sin(q*7 + i)*7*(1-e);
     nt(x, y, 5, clamp(1-q*0.12,0,1));
   }
-  if (p > .1) arrow((preX+postX)/2-40, cyy-140, 1, 0, 80, PAL.ca, .55, 5);
+  if (p > .1) arrow((preX+postX)/2-40, cyy-140, 1, 0, 80, PAL.nt, .55, 5);
 };
 
 /* 7 · Receptores ─────────────────────────────────────────────── */
@@ -921,7 +1235,7 @@ SCENES.receptores = (p) => {
   const open = p < .20 ? 0 : p < .32 ? ease((p-.20)/.12) : 1;
   const flow = clamp((p-.32)/0.20, 0, 1);
 
-  regionV(46, H-46, 16, 'HENDIDURA', PAL.ca, .25, 'left');
+  regionV(46, H-46, 16, 'HENDIDURA', PAL.nt, .25, 'left');
   regionV(46, H-46, W-16, 'DENTRO DE LA SEGUNDA NEURONA',
           open > .3 ? PAL.na : PAL.k, flow, 'right');
 
@@ -934,7 +1248,7 @@ SCENES.receptores = (p) => {
     const d = ease(clamp(dock - i*0.05, 0, 1));
     const nx = lerp(postX-120, postX-th/2-9, d);
     nt(nx, y, 6.5, 1);
-    if (d > .96 && open < .06) txt('encaja', nx, y-22, PAL.ca, 10.5);
+    if (d > .96 && open < .06) txt('encaja', nx, y-22, PAL.nt, 10.5);
   });
   callout(postX-6, cyy-70-26, postX-40, cyy-124,
           open<.3 ? 'receptor · esperando la llave' : 'receptor · CANAL ABIERTO',
@@ -1034,10 +1348,10 @@ SCENES.peps = (p) => {
   pulses.forEach((ps,i) => {
     if (q < ps) return;
     const X = xOf(ps);
-    ctx.strokeStyle = hexA(PAL.ca,.5); ctx.setLineDash([3,3]); ctx.lineWidth = 1.2;
+    ctx.strokeStyle = hexA(PAL.nt,.5); ctx.setLineDash([3,3]); ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(X, T); ctx.lineTo(X, H-B); ctx.stroke(); ctx.setLineDash([]);
     nt(X, T-14, 5.5, 1);
-    txt('PEPS', X, T-30, PAL.ca, 10, 'center', 700);
+    txt('PEPS', X, T-30, PAL.nt, 10, 'center', 700);
   });
 
   // rótulo del caso
@@ -1059,17 +1373,170 @@ SCENES.peps = (p) => {
 };
 
 /* ═══════════════════════════════════════════════════════════════
+   MAPA LOCALIZADOR
+   Cada escena amplía un trozo distinto del circuito, y con zooms
+   tan diferentes es fácil perder el "dónde estoy". Esta tira fija
+   enseña las dos neuronas enteras y recuadra el trozo que se está
+   viendo abajo. Como los recuadros avanzan siempre hacia la
+   derecha, el propio mapa cuenta el orden de las etapas.
+   ═══════════════════════════════════════════════════════════════ */
+let mctx, MW, MH;
+function fitMap(){
+  const cv = $('map');
+  const dpr = Math.min(devicePixelRatio||1, 2);
+  const w = Math.max(1, Math.round(cv.getBoundingClientRect().width || 900));
+  const h = +cv.getAttribute('height');
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){
+    cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+    cv.style.height = h+'px';
+  }
+  mctx = cv.getContext('2d');
+  mctx.setTransform(dpr,0,0,dpr,0,0);
+  MW = w; MH = h;
+}
+
+const MAP = { soma:0.055, axL:0.088, axR:0.435, termR:0.585, postL:0.625, postR:0.975 };
+
+function drawMap(){
+  fitMap();
+  // Las primitivas de dibujo hablan con `ctx`/`W`/`H` globales, así que
+  // se los prestamos al mapa y se los devolvemos al terminar.
+  const keepC = ctx, keepW = W, keepH = H;
+  ctx = mctx; W = MW; H = MH;
+
+  const s = STEPS[idx];
+  const col = PAL[s.color] || PAL.ink2;
+  const X = f => f*W;
+  const cy = 46, tube = 9, bandT = 20, bandB = 72;  // franja del circuito
+
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = PAL.track; ctx.fillRect(0,0,W,H);
+
+  /* — Axón: tubo, mielina y nodos — */
+  rr(X(MAP.axL), cy-tube/2, X(MAP.axR)-X(MAP.axL), tube, tube/2);
+  ctx.fillStyle = PAL.surface; ctx.fill();
+  ctx.strokeStyle = hexA(PAL.membrane,.7); ctx.lineWidth = 1; ctx.stroke();
+  const N = 5, nx = i => lerp(X(MAP.axL), X(MAP.axR), i/N);
+  for (let i=0;i<N;i++){
+    const a = nx(i)+3, b = nx(i+1)-3, sh = tube*2.1;
+    if (b-a < 3) continue;
+    rr(a, cy-sh/2, b-a, sh, sh*.4);
+    ctx.fillStyle = PAL.myelin; ctx.fill();
+    ctx.strokeStyle = hexA(PAL.myelinEdge,.9); ctx.lineWidth = 1; ctx.stroke();
+  }
+
+  /* — Soma — */
+  ctx.beginPath(); ctx.arc(X(MAP.soma), cy, 13, 0, 7);
+  ctx.fillStyle = PAL.surface; ctx.fill();
+  ctx.strokeStyle = hexA(PAL.membrane,.85); ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(X(MAP.soma), cy, 4.6, 0, 7);
+  ctx.fillStyle = hexA(PAL.membrane,.42); ctx.fill();
+
+  /* — Terminal: el axón se ensancha hasta la pared del cruce — */
+  const tL = X(MAP.axR), tR = X(MAP.termR);
+  ctx.beginPath();
+  ctx.moveTo(tL, cy-tube/2);
+  ctx.quadraticCurveTo(lerp(tL,tR,.35), cy-24, lerp(tL,tR,.62), cy-24);
+  ctx.lineTo(tR, cy-24); ctx.lineTo(tR, cy+24);
+  ctx.lineTo(lerp(tL,tR,.62), cy+24);
+  ctx.quadraticCurveTo(lerp(tL,tR,.35), cy+24, tL, cy+tube/2);
+  ctx.closePath();
+  ctx.fillStyle = PAL.surface; ctx.fill();
+  ctx.strokeStyle = hexA(PAL.membrane,.85); ctx.lineWidth = 1.4; ctx.stroke();
+
+  /* — Neurona que recibe — */
+  rr(X(MAP.postL), cy-26, X(MAP.postR)-X(MAP.postL), 52, 13);
+  ctx.fillStyle = PAL.surface; ctx.fill();
+  ctx.strokeStyle = hexA(PAL.membrane,.85); ctx.lineWidth = 1.4; ctx.stroke();
+
+  /* — La hendidura, marcada pero sin rótulo: tiene etapa propia — */
+  ctx.strokeStyle = hexA(PAL.nt,.55); ctx.lineWidth = 1; ctx.setLineDash([2,2]);
+  [X(MAP.termR), X(MAP.postL)].forEach(x => {
+    ctx.beginPath(); ctx.moveTo(x, cy-26); ctx.lineTo(x, cy+26); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+
+  /* — Se atenúa todo lo que ahora mismo no se está mirando — */
+  const f0 = X(s.focus[0]), f1 = X(s.focus[1]);
+  ctx.fillStyle = hexA(PAL.track, .76);
+  ctx.fillRect(0, bandT, Math.max(0,f0), bandB-bandT);
+  ctx.fillRect(f1, bandT, Math.max(0, W-f1), bandB-bandT);
+
+  /* — El recuadro de lo que se amplía — */
+  rr(f0, bandT+1, f1-f0, bandB-bandT-2, 6);
+  ctx.fillStyle = hexA(col, .07); ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.setLineDash([4,3]); ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* — Y dos guías que lo enlazan con el lienzo grande de abajo — */
+  ctx.strokeStyle = hexA(col,.42); ctx.lineWidth = 1.2; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(f0, bandB); ctx.lineTo(0, H); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(f1, bandB); ctx.lineTo(W, H); ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* — Rótulos de las partes, al final y sobre un fondo propio: las
+       guías pasan justo por esta línea y si no, la cruzan. — */
+  const partLabel = (s2, x) => {
+    ctx.font = mono(9.5,600);
+    const wl = ctx.measureText(s2).width;
+    ctx.fillStyle = PAL.track;
+    ctx.fillRect(x-wl/2-5, 77, wl+10, 14);
+    txt(s2, x, 84, PAL.ink3, 9.5, 'center', 600);
+  };
+  partLabel('soma', X(MAP.soma));
+  partLabel('axón con mielina', (X(MAP.axL)+X(MAP.axR))/2);
+  partLabel('terminal', (tL+tR)/2);
+  partLabel('neurona que recibe', (X(MAP.postL)+X(MAP.postR))/2);
+
+  /* — Rótulo de situación — */
+  ctx.font = mono(9.5,700);
+  const wLab = ctx.measureText('AMPLIANDO').width;
+  txt('AMPLIANDO', 13, 11, PAL.ink3, 9.5, 'left', 700);
+  txt(s.where || '', 13 + wLab + 9, 11, col, 10.5, 'left', 700);
+
+  ctx = keepC; W = keepW; H = keepH;
+}
+
+/* ═══════════════════════════════════════════════════════════════
    INTERFAZ
    ═══════════════════════════════════════════════════════════════ */
-const rail = $('rail');
-STEPS.forEach((s,i) => {
-  const b = document.createElement('button');
-  b.innerHTML = `<span class="n">${i+1}</span><span class="t">${s.chip}</span>`;
-  b.style.setProperty('--sc', `var(--${s.color})`);
-  b.style.setProperty('--sc-soft', `var(--${s.color}-soft)`);
-  b.addEventListener('click', () => go(i));
-  rail.appendChild(b);
+const stepBtns = [];
+ACTS.forEach((a,ai) => {
+  const box = document.createElement('div');
+  box.className = 'act';
+  box.style.setProperty('--ac', `var(--${a.color})`);
+  box.innerHTML =
+    `<div class="act-head">
+       <span class="bead">${ai+1}</span>
+       <span class="nm">${a.nm}</span>
+       <span class="kind">${a.kind}</span>
+     </div>
+     <div class="act-steps"></div>`;
+  const row = box.querySelector('.act-steps');
+  a.steps.forEach(i => {
+    const s = STEPS[i];
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `<span class="n">${i+1}</span><span class="t">${s.chip}</span>`;
+    b.style.setProperty('--sc', `var(--${s.color})`);
+    b.style.setProperty('--sc-soft', `var(--${s.color}-soft)`);
+    b.addEventListener('click', () => go(i));
+    row.appendChild(b);
+    stepBtns[i] = b;
+  });
+  $('acts').appendChild(box);
 });
+
+/* Leyenda: qué es cada bolita antes de que haga falta preguntarlo. */
+$('legend').innerHTML =
+  `<span class="lab">LEYENDA</span>` +
+  [['na','Na⁺ · sodio'], ['k','K⁺ · potasio'], ['ca','Ca²⁺ · calcio'],
+   ['nt','neurotransmisor']]
+    .map(([c,t]) => `<span class="item"><span class="sw" style="--c:var(--${c})"></span>${t}</span>`)
+    .join('') +
+  `<span class="item"><span class="sw ves"></span>vesícula</span>
+   <span class="item"><span class="sw mem"></span>membrana</span>
+   <span class="item"><span class="sw mye"></span>mielina</span>`;
 
 function render(){
   const s = STEPS[idx];
@@ -1086,7 +1553,7 @@ function render(){
   $('sWatch').innerHTML = s.watch
     .map(([t,c]) => `<li style="--dot:var(--${c==='ink'?'ink-3':c})">${t}</li>`).join('');
 
-  [...rail.children].forEach((b,i) => {
+  stepBtns.forEach((b,i) => {
     b.setAttribute('aria-current', String(i === idx));
     b.classList.toggle('done', i < idx);
   });
@@ -1096,33 +1563,52 @@ function render(){
 }
 function go(i){
   idx = clamp(i, 0, STEPS.length-1);
+  curP = 0;
   stepT0 = performance.now();
   render();
 }
+
+/* Pausa: útil para explicar en clase sin que la escena siga corriendo.
+   Al reanudar se retoma en el mismo punto del ciclo, no desde cero. */
+function setPlay(v){
+  playing = v;
+  if (playing) stepT0 = performance.now() - curP*STEPS[idx].dur;
+  $('play').textContent = playing ? '❚❚ Pausa' : '▶ Reproducir';
+  $('play').setAttribute('aria-pressed', String(!playing));
+}
+
 $('prev').addEventListener('click', () => go(idx-1));
 $('next').addEventListener('click', () => go(idx+1));
-$('restart').addEventListener('click', () => go(0));
+$('restart').addEventListener('click', () => { go(0); setPlay(true); });
+$('play').addEventListener('click', () => setPlay(!playing));
 addEventListener('keydown', e => {
   if (e.target.matches('input,textarea')) return;
   if (e.key === 'ArrowRight'){ go(idx+1); e.preventDefault(); }
   else if (e.key === 'ArrowLeft'){ go(idx-1); e.preventDefault(); }
+  else if (e.key === ' '){ setPlay(!playing); e.preventDefault(); }
 });
-addEventListener('resize', () => { fit(); });
+addEventListener('resize', () => { fit(); fitMap(); });
 
 /* ═══════════════════════════════════════════════════════════════
    BUCLE
    ═══════════════════════════════════════════════════════════════ */
 function loop(now){
+  const s = STEPS[idx];
+  if (playing) curP = ((now - stepT0) % s.dur) / s.dur;
+
+  drawMap();
+
   fit();
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle = PAL.surface; ctx.fillRect(0,0,W,H);
-  const s = STEPS[idx];
-  const p = ((now - stepT0) % s.dur) / s.dur;
   const fn = SCENES[s.scene];
-  if (fn) fn(p);
+  if (fn) fn(curP);
+
+  $('progIn').style.width = (curP*100).toFixed(2)+'%';
   requestAnimationFrame(loop);
 }
 
 render();
+setPlay(true);
 requestAnimationFrame(loop);
 </script>
